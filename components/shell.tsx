@@ -5,6 +5,7 @@ import {SUPPORT_MAILTO} from '@/lib/contact';
 import {usePathname,useRouter} from 'next/navigation';
 import {FlagshipCommandPalette} from '@/components/flagship-command-palette';
 import {useEffect,useRef,useState} from 'react';
+import {FreePlanAds} from '@/components/free-plan-ads';
 import {AccountStatus} from '@/components/account-status';
 import {DownloadAccessDialog} from '@/components/download-access-dialog';
 import {tools} from '@/lib/tools';
@@ -111,6 +112,7 @@ export function Shell({children}:{children:React.ReactNode}){
     </div>
    </header>
    {children}
+   <FreePlanAds/>
    <footer className="premium-footer editorial-footer" aria-label="ToolNexa AI website footer">
     <div className="editorial-footer-main">
      <section className="editorial-footer-about" aria-labelledby="footer-about-title">
