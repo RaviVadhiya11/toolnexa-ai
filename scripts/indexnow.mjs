@@ -23,7 +23,7 @@ if(changed){
   if(file==='lib/tools.ts'||file==='lib/tool-seo-data.ts'||file==='app/tools/[slug]/page.tsx'){
    paths.add('/tools');for(const url of urls)if(url.startsWith(origin+'/tools/'))paths.add(new URL(url).pathname);
   }
-  if(file.startsWith('app/blog/'))paths.add('/blog');
+  if(file.startsWith('app/blog/')||file==='lib/learning-guides.ts'){paths.add('/blog');for(const url of urls)if(url.startsWith(origin+'/blog/'))paths.add(new URL(url).pathname);}
  }
  candidates=[...paths].map(p=>p==='/'?origin:origin+p);
 }
