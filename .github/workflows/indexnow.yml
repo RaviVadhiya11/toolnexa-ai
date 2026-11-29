@@ -1,0 +1,54 @@
+name: IndexNow production updates
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: 'Changed canonical paths, separated by spaces'
+        required: true
+        default: '/blog'
+permissions:
+  contents: read
+  deployments: read
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: false
+jobs:
+  notify:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify production branch
+        run: git merge-base --is-ancestor HEAD origin/main
+      - name: Find previous successful production deployment
+        if: github.event_name == 'deployment_status'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT_DEPLOYMENT: ${{ github.event.deployment.id }}
+        run: |
+          node --input-type=module <<'JS'
+          import {appendFileSync} from 'node:fs';
+          const api='https://api.github.com/repos/'+process.env.GITHUB_REPOSITORY;
+          const headers={Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'};
+          async function get(path){const r=await fetch(api+path,{headers});if(!r.ok)throw Error('GitHub API '+r.status);return r.json()}
+          const current=await get('/deployments/'+process.env.CURRENT_DEPLOYMENT);
+          const deployments=await get('/deployments?environment='+encodeURIComponent(current.environment)+'&per_page=30');
+          for(const d of deployments){
+            if(d.id===current.id||d.created_at>current.created_at||d.sha===current.sha)continue;
+            const statuses=await get('/deployments/'+d.id+'/statuses');
+            if(statuses.some(s=>s.state==='success')){
+              appendFileSync(process.env.GITHUB_ENV,'INDEXNOW_BASE='+d.sha+'\n');break;
+            }
+          }
+          JS
+      - name: Submit changed public URLs
+        env:
+          INDEXNOW_PATHS: ${{ inputs.paths }}
+        run: node scripts/indexnow.mjs
