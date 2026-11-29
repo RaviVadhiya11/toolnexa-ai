@@ -27,12 +27,13 @@ export function FlagshipCommandPalette(){
  const inputRef=useRef<HTMLInputElement|null>(null);
  const router=useRouter(),pathname=usePathname();
  const results=useMemo(()=>{
+  if(!open)return [];
   const q=query.trim().toLowerCase();
   const suites=studio.filter(item=>(item.name+' '+item.detail).toLowerCase().includes(q));
   const utilities=tools.filter(item=>(item.title+' '+item.description+' '+item.category).toLowerCase().includes(q))
    .map(t=>({href:'/tools/'+t.slug,name:t.title,detail:t.category+' · '+t.description,icon:t.icon}));
   return [...suites,...utilities].slice(0,15);
- },[query]);
+ },[query,open]);
  useEffect(()=>{
   const onKey=(e:KeyboardEvent)=>{
    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setOpen(v=>!v)}
