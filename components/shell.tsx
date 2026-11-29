@@ -132,6 +132,7 @@ export function Shell({children}:{children:React.ReactNode}){
       <Link href="/tools">All Tools</Link>
       <Link href="/studio">Creator Studio</Link>
       <Link href="/about">About ToolNexa AI</Link>
+      <Link href="/blog">Blog &amp; Tutorials</Link>
       <Link href="/pricing">Premium Pricing</Link>
       <Link href="/dashboard">My Dashboard</Link>
       <Link href="/support">Help &amp; Support</Link>
