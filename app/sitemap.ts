@@ -7,7 +7,7 @@ const studioPages=[
  '/studio/enhance','/studio/background-remove','/studio/batch',
  '/studio/convert','/studio/image-to-vector','/studio/restore',
  '/studio/retouch','/studio/svg-editor','/studio/vector',
- '/studio/passport-social','/studio/zip-maker','/studio/bill-maker'
+ '/studio/passport-social','/studio/zip-maker'
 ] as const;
 
 /** Canonical public pages only. Never include account, admin or checkout routes. */
