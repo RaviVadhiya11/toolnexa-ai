@@ -23,6 +23,7 @@ export const metadata:Metadata={
  title:{default:'ToolNexa AI – Online PDF, Image, Invoice & AI Tools',template:'%s | ToolNexa AI'},
  description:'Merge PDFs, resize photos, create GST invoices, remove backgrounds and convert files with 60 online utilities and 12 Studio workspaces. Paid file exports.',
  applicationName:'ToolNexa AI',
+ other:{'google-adsense-account':'ca-pub-9813341758678162'},
  ...(process.env.GOOGLE_SITE_VERIFICATION?{verification:{google:process.env.GOOGLE_SITE_VERIFICATION}}:{}),
  // Public indexing remains explicit and enabled only in the launched Production environment.
  robots:{index:process.env.SITE_PUBLIC_LAUNCH_ENABLED==='true',follow:process.env.SITE_PUBLIC_LAUNCH_ENABLED==='true'},
