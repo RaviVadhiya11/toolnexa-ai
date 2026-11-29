@@ -6,6 +6,7 @@ import {usePathname,useRouter} from 'next/navigation';
 import {FlagshipCommandPalette} from '@/components/flagship-command-palette';
 import {useEffect,useRef,useState} from 'react';
 import {FreePlanAds} from '@/components/free-plan-ads';
+import {OptionalAnalytics} from '@/components/optional-analytics';
 import {AccountStatus} from '@/components/account-status';
 import {DownloadAccessDialog} from '@/components/download-access-dialog';
 import {tools} from '@/lib/tools';
@@ -151,6 +152,7 @@ export function Shell({children}:{children:React.ReactNode}){
        <Link href="/billing" className="editorial-contact-button"><CreditCard size={17}/> Billing Help</Link>
       </div>
      </section>
+    <OptionalAnalytics/>
     <div className="editorial-footer-bottom">
      <nav className="editorial-footer-legal" aria-label="Legal and help links">
       <Link href="/about">About</Link>
