@@ -4,8 +4,8 @@ import {tools} from '@/lib/tools';
 export const runtime='nodejs';
 const allowed=new Set(tools.map(t=>t.slug));
 export async function POST(request:NextRequest){
-  const origin=request.headers.get('origin');
-  if(!origin||new URL(origin).host!==request.nextUrl.host)return NextResponse.json({error:'Invalid origin'},{status:403});
+  // Exact origin comparison avoids accepting a different scheme and throwing on malformed headers.
+  if(request.headers.get('origin')!==request.nextUrl.origin)return NextResponse.json({error:'Invalid origin'},{status:403});
   const type=request.headers.get('content-type')||'';
   if(!type.startsWith('application/json'))return NextResponse.json({error:'Invalid content type'},{status:415});
   let body:unknown;
