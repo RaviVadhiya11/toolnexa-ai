@@ -37,7 +37,7 @@ export function PremiumPlanModal({
        {featured&&<span className="studio-paywall-minimum">RECOMMENDED FOR THIS EXPORT</span>}
        <strong>{tier.name}</strong>
        <span>Up to 8K</span>
-       <small>From ${subscriptionPrices[tier.name].monthly}/month</small>
+       <small>From ${publicPremiumPrices.monthly}/month</small>
        <small>{tier.desc}</small>
        {eligible?<Link className="studio-paywall-plan-link" href={'/pricing?plan='+tier.name}
         target="_blank" rel="noopener noreferrer">View {tier.name} Plan</Link>:
