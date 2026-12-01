@@ -4,7 +4,7 @@ import {createPortal} from 'react-dom';
 import {PayPalSubscribe} from '@/components/paypal-subscribe';
 import {billingPeriods,paidTiers,publicPremiumPrices,type BillingPeriod,type PaidTier} from '@/lib/subscription-pricing';
 
-const premiumFeatures=['60 utility tools and 12 Studio previews','150 texts per batch request','20,000 characters per text','1,500 tool runs per day','HD vector and transparent PNG exports','4K and 8K eligible upscale exports','Passport 600-PPI print PDF and 2× social exports','Batch Pro+ ZIP export of up to 8 images','ZIP Maker: 500 files / 600 MB','Ad-free when ads are enabled'];
+const premiumFeatures=['60 utility tools and 12 Studio previews','150 texts per batch request','20,000 characters per text','1,500 tool runs per day','HD image JPEG upscaling (2×/4×)','2× image upscale','HD vector and transparent PNG exports','4K and 8K eligible upscale exports','Passport 600-PPI print PDF and 2× social exports','Batch Pro+ ZIP export of up to 8 images','ZIP Maker: 500 files / 600 MB','Ad-free when ads are enabled'];
 const freeFeatures=['60 utility tools','Studio previews','3 shared tool runs per UTC day','Standard eligible downloads','No paid high-resolution exports','Ads may appear after activation'];
 type PlanIds=Record<BillingPeriod,string>;
 export function PremiumPricing({clientId,plans,enabled,yearlyEnabled}:{

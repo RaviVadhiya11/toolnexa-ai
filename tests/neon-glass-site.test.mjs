@@ -46,8 +46,9 @@ test('Neon redesign retains checkout, account quota, full navigation and ZIP exp
  assert.match(shell,/editorial-footer/);
  assert.match(shell,/premium-mobile-nav/);
  assert.match(price,/PayPalSubscribe/);
- assert.match(price,/subscriptionPrices/);
- assert.match(price,/ZIP Maker: 1,000 files \/ 1 GB/);
+ assert.match(price,/publicPremiumPrices/);
+ assert.match(price,/ZIP Maker: 500 files \/ 600 MB/);
+ assert.match(read('lib/zip-plan-limits.ts'),/Max/);
  assert.match(dash,/fetch\('\/api\/pro\/status'/);
  assert.match(dash,/dailyLimits/);
  assert.match(zip,/fetch\('\/api\/studio\/zip-authorize'/);

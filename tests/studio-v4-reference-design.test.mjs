@@ -82,6 +82,7 @@ test('no demo-only GPU, INR or fake local subscription unlock reaches production
   assert.doesNotMatch(ui,/Unlimited Cloud AI GPU|Cloud AI GPU \(Real-ESRGAN\)|activateDemoPro|₹299|UPI\s*\/\s*GPay/);
  }
  const price=read('components/premium-pricing.tsx');
- assert.match(price,/subscriptionPrices/);
+ assert.match(price,/publicPremiumPrices/);
+ assert.match(read('app/api/paypal/start/route.ts'),/paypal_validate_billing_plan/);
  assert.match(read('lib/usage-limits.ts'),/Free:3/);
 });
