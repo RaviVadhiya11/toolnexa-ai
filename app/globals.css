@@ -1334,3 +1334,7 @@ h1,h2,h3,h4,.flagship-brand-link{font-family:"Plus Jakarta Sans",Inter,ui-sans-s
     padding-bottom: calc(108px + env(safe-area-inset-bottom));
   }
 }
+
+/* Two public plans; retain responsive layout and the existing theme. */
+.flagship-plan-grid,.tier-grid.two-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:840px;margin-inline:auto}
+@media(max-width:550px){.flagship-plan-grid,.tier-grid.two-plan-grid{grid-template-columns:1fr}}

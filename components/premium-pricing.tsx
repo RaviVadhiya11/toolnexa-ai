@@ -2,18 +2,13 @@
 import {useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {PayPalSubscribe} from '@/components/paypal-subscribe';
-import {billingPeriods,paidTiers,subscriptionPrices,type BillingPeriod,type PaidTier} from '@/lib/subscription-pricing';
+import {billingPeriods,paidTiers,publicPremiumPrices,type BillingPeriod,type PaidTier} from '@/lib/subscription-pricing';
 
-const tiers:{name:PaidTier;tagline:string;features:string[]}[]=[
- {name:'Starter',tagline:'For everyday productivity',features:['60 utility tools','20 texts per batch request','20,000 characters per text','500 tool runs per day','2× image upscale','ZIP Maker: 50 files / 100 MB']},
- {name:'Pro',tagline:'For creators and professionals',features:['60 utility tools','60 texts per batch request','20,000 characters per text','1,000 tool runs per day','Pro HD vector PNG downloads','HD image JPEG upscaling (2×/4×)','HD transparent background PNG exports','4K upscale export','Passport 600-PPI print PDF and 2× social exports','ZIP Maker: 200 files / 300 MB']},
- {name:'Premium',tagline:'For higher-volume workflows',features:['60 utility tools','150 texts per batch request','20,000 characters per text','1,500 tool runs per day','Pro HD vector PNG downloads','HD image JPEG upscaling (2×/4×)','HD transparent background PNG exports','4K and 8K upscale export','Passport 600-PPI print PDF and 2× social exports','Batch Pro+ ZIP export of up to 8 images','ZIP Maker: 500 files / 600 MB']},
- {name:'Max',tagline:'High-capacity creator and business toolkit',features:['60 utility tools','300 texts per batch request','20,000 characters per text','3,000 tool runs per day','Pro HD vector PNG downloads','HD image JPEG upscaling (2×/4×)','HD transparent background PNG exports','4K and 8K upscale export','Batch Pro+ ZIP export of up to 8 images','Gemini AI preview: 3 generations/day (shared free allowance)','ZIP Maker: 1,000 files / 1 GB']}
-];
-
-type PlanIds=Record<BillingPeriod,Record<PaidTier,string>>;
-export function PremiumPricing({clientId,plans,enabled,yearlyEnabled,maxEnabled}:{
- clientId:string;plans:PlanIds;enabled:boolean;yearlyEnabled:boolean;maxEnabled:boolean
+const premiumFeatures=['60 utility tools and 12 Studio previews','150 texts per batch request','20,000 characters per text','1,500 tool runs per day','HD vector and transparent PNG exports','4K and 8K eligible upscale exports','Passport 600-PPI print PDF and 2× social exports','Batch Pro+ ZIP export of up to 8 images','ZIP Maker: 500 files / 600 MB','Ad-free when ads are enabled'];
+const freeFeatures=['60 utility tools','Studio previews','3 shared tool runs per UTC day','Standard eligible downloads','No paid high-resolution exports','Ads may appear after activation'];
+type PlanIds=Record<BillingPeriod,string>;
+export function PremiumPricing({clientId,plans,enabled,yearlyEnabled}:{
+ clientId:string;plans:PlanIds;enabled:boolean;yearlyEnabled:boolean
 }){
  const [billingPeriod,setBillingPeriod]=useState<BillingPeriod>('monthly');
  const [selected,setSelected]=useState<PaidTier|null>(null);
@@ -23,7 +18,7 @@ export function PremiumPricing({clientId,plans,enabled,yearlyEnabled,maxEnabled}
   if(chosen&&paidTiers.includes(chosen as PaidTier)){
    const requestedBilling=new URLSearchParams(window.location.search).get('billing');
    if(requestedBilling==='monthly'||requestedBilling==='yearly')setBillingPeriod(requestedBilling);
-   setSelected(chosen as PaidTier);
+   setSelected('Premium');
    setPaymentMethod('paypal');
   }
  },[]);
@@ -46,13 +41,11 @@ export function PremiumPricing({clientId,plans,enabled,yearlyEnabled,maxEnabled}
   document.addEventListener('keydown',onKey);
   return()=>{cancelAnimationFrame(raf);document.body.style.overflow=priorOverflow;document.removeEventListener('keydown',onKey);previous?.focus()};
  },[selected]);
- const planId=selected?plans[billingPeriod][selected]:'';
- const allIds=billingPeriods.flatMap(period=>paidTiers.map(tier=>plans[period][tier])).filter(Boolean);
- const isReady=(tier:PaidTier)=>enabled&&(billingPeriod==='monthly'||yearlyEnabled)&&(tier!=='Max'||maxEnabled)&&
-  !!plans[billingPeriod][tier]&&allIds.filter(id=>id===plans[billingPeriod][tier]).length===1;
- const available=!!selected&&isReady(selected);
+ const planId=selected?plans[billingPeriod]:'';
+ const ready=enabled&&(billingPeriod==='monthly'||yearlyEnabled)&&!!plans[billingPeriod];
+ const available=!!selected&&ready;
  const periodLabel=billingPeriod==='monthly'?'month':'year';
- const selectedPrice=selected?subscriptionPrices[selected][billingPeriod]:null;
+ const selectedPrice=selected?publicPremiumPrices[billingPeriod]:null;
  return <section aria-label="Monthly and yearly subscription pricing">
   <header className="pricing-intro">
    <span className="tier-tag">TOOLNEXA AI PREMIUM</span>
@@ -70,27 +63,9 @@ export function PremiumPricing({clientId,plans,enabled,yearlyEnabled,maxEnabled}
   <p className="muted text-sm text-center mb-5" role="status">
    {billingPeriod==='yearly'?'Prices below are billed once per year and renew annually. Yearly checkout requires a verified PayPal annual plan.':'Prices below recur every month. You may switch to the yearly price view above.'}
   </p>
-  <div className="tier-grid">
-   {tiers.map(tier=>{
-    const ready=isReady(tier.name);
-    const active=selected===tier.name;
-    const price=subscriptionPrices[tier.name][billingPeriod];
-    const monthlyEquivalent=(Number(subscriptionPrices[tier.name].yearly)/12).toFixed(2);
-    return <article className={`tier-card ${tier.name==='Pro'?'featured':''} ${tier.name==='Max'?'flagship-gold-tier':''}`} key={tier.name}>
-     {tier.name==='Pro'&&<span className="popular-label">MOST POPULAR</span>}
-     {tier.name==='Max'&&<span className="flagship-tier-ribbon">✦ FLAGSHIP MAX</span>}
-     <div><span className="tier-tag">{tier.name}</span><h2 className="mt-2">{tier.name}</h2><p className="muted text-sm mt-2">{tier.tagline}</p></div>
-     <p className="tier-price">${price}<span> / {periodLabel}</span></p>
-     {billingPeriod==='yearly'&&<p className="muted text-sm mt-2">Equivalent to ${monthlyEquivalent}/month · billed ${price} upfront yearly</p>}
-     <ul className="tier-features">{[...tier.features,billingPeriod==='yearly'?'12-month recurring subscription':'Monthly recurring subscription'].map(feature=><li key={feature}>{feature}</li>)}</ul>
-     <button type="button" className={`tier-cta ${active?'selected':''}`}
-      onClick={()=>{setSelected(tier.name);setPaymentMethod('paypal')}}
-      aria-pressed={active}>
-      {active?'Selected · Open Checkout':ready?'Choose '+tier.name:'View '+tier.name+' plan'}
-     </button>
-     {!ready&&<p className="small-note">{billingPeriod==='yearly'?'Yearly PayPal checkout is not yet configured for this tier.':'Subscription checkout for this tier is not yet configured.'}</p>}
-    </article>;
-   })}
+  <div className="tier-grid two-plan-grid">
+   <article className="tier-card"><div><span className="tier-tag">Free</span><h2 className="mt-2">Free</h2><p className="muted text-sm mt-2">For everyday use</p></div><p className="tier-price">$0<span> / forever</span></p><ul className="tier-features">{freeFeatures.map(feature=><li key={feature}>{feature}</li>)}</ul><a className="tier-cta" href="/tools">Explore Free Tools</a></article>
+   <article className="tier-card featured"><span className="popular-label">ALL PREMIUM FEATURES</span><div><span className="tier-tag">Premium</span><h2 className="mt-2">Premium</h2><p className="muted text-sm mt-2">For creators and professionals</p></div><p className="tier-price">${publicPremiumPrices[billingPeriod]}<span> / {periodLabel}</span></p>{billingPeriod==='yearly'&&<p className="muted text-sm">Billed $59.99 upfront yearly</p>}<ul className="tier-features">{premiumFeatures.map(feature=><li key={feature}>{feature}</li>)}</ul><button type="button" className="tier-cta" onClick={()=>{setSelected('Premium');setPaymentMethod('paypal')}}>{ready?'Upgrade Premium':'View Premium Checkout'}</button>{!ready&&<p className="small-note">New Premium checkout is pending verified PayPal plan configuration.</p>}</article>
   </div>
   {selected&&typeof document!=='undefined'&&createPortal(<div className="premium-shell secure-checkout-portal-root">
   <div className="secure-checkout-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setSelected(null)}}>
@@ -145,6 +120,6 @@ export function PremiumPricing({clientId,plans,enabled,yearlyEnabled,maxEnabled}
    </section>
   </div></div>,document.body)}
   <div className="pricing-trust"><span>✓ Live PayPal subscriptions</span><span>✓ PhonePe PG India option prepared — pending activation</span><span>✓ Server-verified recurring billing only</span></div>
-  <p className="small-note mt-6 text-center">Free usage: 3 shared tool runs per UTC day across all 60 utility tools and 12 Studio workspaces. Free users can preview an upscale, but high-resolution downloads require an eligible active paid plan. Each preview operation counts toward daily usage. Starter: 500, Pro: 1,000, Premium: 1,500 daily runs; Max: 3,000 daily runs. Allowances reset at 00:00 UTC. Paid Batch Text Analyzer sizes: Starter 20, Pro 60, Premium 150, Max 300 texts per request. Guests have a per-browser counter. Signed-in usage can sync across devices after server-side account quotas are enabled. Gemini AI preview is separately capped at 3 per signed-in user and 30 site-wide daily, not a paid AI entitlement. Local-only processing cannot be fully abuse-proof.</p>
+  <p className="small-note mt-6 text-center">Free usage: 3 shared tool runs per UTC day across all 60 utility tools and 12 Studio workspaces. Free users can preview an upscale, but high-resolution downloads require an eligible active paid plan. Each preview operation counts toward daily usage. New Premium: 1,500 daily runs. Existing legacy subscribers retain their original allowances and billing. Allowances reset at 00:00 UTC. Premium Batch Text Analyzer: 150 texts per request. Guests have a per-browser counter. Signed-in usage can sync across devices after server-side account quotas are enabled. Gemini AI preview is separately capped at 3 per signed-in user and 30 site-wide daily, not a paid AI entitlement. Local-only processing cannot be fully abuse-proof.</p>
  </section>;
 }

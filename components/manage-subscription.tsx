@@ -2,9 +2,9 @@
 import {useCallback,useEffect,useState} from 'react';
 import Link from 'next/link';
 import {browserSupabase} from '@/lib/supabase/client';
-import {subscriptionPrices,type PaidTier,type BillingPeriod} from '@/lib/subscription-pricing';
+import {type PaidTier,type BillingPeriod} from '@/lib/subscription-pricing';
 
-type Subscription={id:string;tier:PaidTier;billingPeriod:BillingPeriod;status:string;nextBillingTime:string|null};
+type Subscription={id:string;tier:PaidTier;billingPeriod:BillingPeriod;status:string;price:string;nextBillingTime:string|null};
 type Result={subscriptions?:Subscription[];error?:string;ok?:boolean;status?:string};
 export function ManageSubscription(){
  const [subscriptions,setSubscriptions]=useState<Subscription[]>([]);
@@ -64,7 +64,7 @@ export function ManageSubscription(){
   {!loading&&!error&&subscriptions.length===0&&<div className="mt-5"><p className="muted">No subscription linked to this account yet.</p><Link className="button mt-4" href="/pricing">Explore premium plans</Link></div>}
   {!loading&&pending.map(item=><div key={item.id} className="mt-5" style={{padding:16,border:'1px solid var(--border)',borderRadius:14}}>
    <div className="flex justify-between items-center flex-wrap gap-2">
-    <strong>{item.tier} — ${subscriptionPrices[item.tier][item.billingPeriod]}/{item.billingPeriod==='yearly'?'year':'month'}</strong>
+    <strong>{item.tier} — ${item.price}/{item.billingPeriod==='yearly'?'year':'month'}</strong>
     <span className="badge">{item.status}</span>
    </div>
    {item.nextBillingTime&&<p className="muted text-sm mt-2">Next billing: {new Date(item.nextBillingTime).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})}</p>}

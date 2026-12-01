@@ -13,3 +13,6 @@ export const subscriptionPrices:Record<PaidTier,Record<BillingPeriod,string>>={
  // Capped Max tier; distinct PayPal plan IDs must be configured and verified before checkout.
  Max:{monthly:'14.99',yearly:'149.99'}
 };
+
+// New public offer; legacy subscription prices above remain for historical billing.
+export const publicPremiumPrices:Record<BillingPeriod,string>={monthly:'5.99',yearly:'59.99'};

@@ -53,10 +53,10 @@ test('Max has a real capped quota and server-verified daily usage RPC',()=>{
  assert.match(pay,/PAYPAL_PLAN_ID_MAX_YEARLY/);
  assert.match(pay,/PAYPAL_MAX_CHECKOUT_ENABLED/);
  assert.doesNotMatch(pay,/PAYPAL_PLAN_ID_UNLIMITED/);
- assert.match(pricingUi,/300 texts per batch request/);
- assert.match(pricingUi,/3,000 tool runs per day/);
+ assert.match(pricingUi,/150 texts per batch request/);
+ assert.match(pricingUi,/1,500 tool runs per day/);
  assert.doesNotMatch(pricingUi,/Unlimited|unlimitedPreviewPrices/);
- assert.match(publicPricing,/maxEnabled=/);
+ assert.match(publicPricing,/paypalPlanIdForCheckout\('Premium'/);
  assert.doesNotMatch(dashboard,/Unlimited/);
  assert.doesNotMatch(originalRunner,/Unlimited|no fixed daily run cap/i);
  assert.doesNotMatch(advancedRunner,/Unlimited|no fixed daily run cap/i);

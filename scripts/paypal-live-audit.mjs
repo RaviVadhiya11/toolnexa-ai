@@ -28,7 +28,9 @@ if(!isEnabled){
   ['Starter','yearly','39.99','PAYPAL_PLAN_ID_STARTER_YEARLY'],
   ['Pro','yearly','59.99','PAYPAL_PLAN_ID_PRO_YEARLY'],
   ['Premium','yearly','99.99','PAYPAL_PLAN_ID_PREMIUM_YEARLY'],
-  ['Max','yearly','149.99','PAYPAL_PLAN_ID_MAX_YEARLY']
+  ['Max','yearly','149.99','PAYPAL_PLAN_ID_MAX_YEARLY'],
+  ['Premium V2','monthly','5.99','PAYPAL_PLAN_ID_PREMIUM_V2'],
+  ['Premium V2','yearly','59.99','PAYPAL_PLAN_ID_PREMIUM_V2_YEARLY']
  ];
  const problems=[];
  const emit=(name,ok,detail)=>{
@@ -93,6 +95,7 @@ if(!isEnabled){
    };
    for(const [tier,period,price,key,legacy] of tiers){
     const label=tier+' '+period;
+    if(tier==='Premium V2'&&!process.env[key]){console.log('PAYPAL_LIVE_AUDIT PENDING '+label+' — new checkout stays disabled');continue;}
     const id=process.env[key]||(legacy?process.env[legacy]:'');
     if(!id||!/^P-[A-Z0-9]+$/i.test(id)){
      emit(label,false,'Plan ID missing or malformed');continue;
