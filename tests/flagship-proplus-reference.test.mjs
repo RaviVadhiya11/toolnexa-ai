@@ -7,9 +7,11 @@ test('flagship homepage reproduces reference sections using real routes and pric
  const home=read('app/page.tsx');
  for(const section of ['flagship-hero','FlagshipHomeExperience mode="upload"','FlagshipHomeExperience mode="compare"',
   'flagship-studio-bento','flagship-utilities','flagship-compare-table-wrap','flagship-plan-grid',
-  'ToolList compact','subscriptionPrices.Starter.monthly','subscriptionPrices.Max.monthly',
+  'ToolList compact','publicPremiumPrices.monthly',
   'studioItems.map','pricing.map'])
   assert.ok(home.includes(section),section);
+ const offers=home.slice(home.indexOf('const pricing=['),home.indexOf('] as const;',home.indexOf('const pricing=[')));
+ assert.deepEqual([...offers.matchAll(/name:'([^']+)'/g)].map(m=>m[1]),['Free','Premium']);
  for(const url of ['/studio/enhance','/studio/image-to-vector','/studio/background-remove',
  '/studio/vector','/studio/convert','/studio/svg-editor','/studio/retouch','/studio/restore','/studio/batch','/studio/passport-social'])
   assert.ok(home.includes(url),url);

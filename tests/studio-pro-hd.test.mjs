@@ -36,10 +36,10 @@ test('HD output requires server-side paid PayPal membership, not a client plan f
  assert.match(handler,/output\.length>3900000/);
  assert.doesNotMatch(handler,/PAYPAL_CHECKOUT_ENABLED==='true'\s*\|\|\s*true/);
 });
-test('pricing accurately describes Pro-plus exports and no generative AI enhancement promise',()=>{
+test('pricing accurately describes Premium exports and no generative AI enhancement promise',()=>{
  const price=read('components/premium-pricing.tsx');
  const x=price.match(/HD image JPEG upscaling/g)||[];
- assert.equal(x.length,3,'Pro, Premium and Max must include HD JPEG in pricing');
+ assert.equal(x.length,1,'The single public Premium offer must include HD JPEG in pricing');
  const ui=read('components/studio-workspace.tsx');
  assert.match(ui,/traditional image processing, not generative AI detail reconstruction/);
  assert.match(ui,/useStudioPremiumDownload\('Pro HD logo \/ vector export'\)/);

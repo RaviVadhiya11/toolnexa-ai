@@ -6,7 +6,7 @@ import {Suspense} from 'react';
 import {ToolList} from '@/components/tool-list';
 import {FlagshipHomeExperience} from '@/components/flagship-home-experience';
 import {NeonGlassHeroArt} from '@/components/neon-glass-hero-art';
-import {subscriptionPrices} from '@/lib/subscription-pricing';
+import {publicPremiumPrices} from '@/lib/subscription-pricing';
 import {ArrowRight,Sparkles,ShieldCheck,Zap,Layers3,FileText,Image as ImageIcon,Code2,Check,ChevronRight,Crown,Lock,PenTool,Scissors,WandSparkles,Workflow,Palette,SlidersHorizontal,ScanText,FileArchive} from 'lucide-react';
 
 const studioItems=[
@@ -24,11 +24,8 @@ const studioItems=[
  {href:'/studio/zip-maker',title:'Advanced ZIP Maker Studio',desc:'Build ZIP archives with local compression, folder support and plan-based limits up to 1 GB',tag:'ZIP · 1 GB Max',icon:FileArchive}
 ] as const;
 const pricing=[
- {name:'Free',price:'0',detail:'3 shared tool runs per day',features:['All 60 utilities','Studio previews','No paid export access'],href:'/tools'},
- {name:'Starter',price:subscriptionPrices.Starter.monthly,detail:'500 shared tool runs per day',features:['60 utilities + Studio previews','Up to 2× paid image export','Monthly subscription'],href:'/pricing?plan=Starter'},
- {name:'Pro',price:subscriptionPrices.Pro.monthly,detail:'1,000 shared tool runs per day',features:['4× HD and 4K image export','Pro HD backgrounds and vectors','Monthly subscription'],href:'/pricing?plan=Pro'},
- {name:'Premium',price:subscriptionPrices.Premium.monthly,detail:'1,500 shared tool runs per day',features:['Up to 8K eligible export','Premium Studio tools','Monthly subscription'],href:'/pricing?plan=Premium'},
- {name:'Max',price:subscriptionPrices.Max.monthly,detail:'3,000 shared tool runs per day',features:['Up to 8K eligible export','Highest daily usage allowance','Monthly subscription'],href:'/pricing?plan=Max'}
+ {name:'Free',price:'0',detail:'3 shared tool runs per day',features:['All 60 utilities','Studio previews','Standard eligible downloads'],href:'/tools'},
+ {name:'Premium',price:publicPremiumPrices.monthly,detail:'1,500 shared tool runs per day',features:['Up to 8K eligible export','Premium Studio tools','Ad-free when ads are enabled'],href:'/pricing?plan=Premium'}
 ] as const;
 export default function Home(){return <div className="premium-home flagship-home">
  <section className="flagship-hero premium-home-hero">
@@ -102,7 +99,7 @@ export default function Home(){return <div className="premium-home flagship-home
   <div className="flagship-compare-table-wrap"><table><thead><tr><th>Workflow</th><th>ToolNexa AI feature</th><th>Access</th></tr></thead>
    <tbody>
     <tr><td>Image enhancement</td><td>Before/after editor, real local filters, optional neural detail</td><td>Preview with daily allowance</td></tr>
-    <tr><td>High-resolution exports</td><td>2×, 4×, 4K and 8K where device resources allow</td><td>Starter / Pro / Premium+</td></tr>
+    <tr><td>High-resolution exports</td><td>2×, 4×, 4K and 8K where device resources allow</td><td>Premium (legacy access preserved)</td></tr>
     <tr><td>Vector graphics</td><td>Editable SVG, EPS, vector PDF and DXF outline conversion</td><td>Standard tools / paid HD options</td></tr>
     <tr><td>PDF and daily tools</td><td>60 browser-first utility workflows</td><td>3 Free runs daily; more on paid plans</td></tr>
    </tbody></table></div>
@@ -112,11 +109,11 @@ export default function Home(){return <div className="premium-home flagship-home
    <h2>Clear plans, real access</h2><p>Actual USD PayPal recurring plan prices. Choose monthly or yearly billing on the pricing page.</p></div>
    <Link href="/pricing">See all billing options <ArrowRight size={16}/></Link></div>
   <div className="flagship-plan-grid">
-   {pricing.map(p=><div className={'flagship-plan-card '+(p.name==='Pro'?'popular':'')} key={p.name}>
-    <div className="flagship-plan-head"><strong>{p.name}</strong>{p.name==='Pro'&&<span>POPULAR</span>}{p.name==='Max'&&<span>HIGHEST LIMIT</span>}</div>
+   {pricing.map(p=><div className={'flagship-plan-card '+(p.name==='Premium'?'popular':'')} key={p.name}>
+    <div className="flagship-plan-head"><strong>{p.name}</strong>{p.name==='Premium'&&<span>POPULAR</span>}</div>
     <p className="flagship-plan-price">${p.price}<small>/mo</small></p><p className="flagship-plan-sub">{p.detail}</p>
     <ul>{p.features.map(f=><li key={f}><Check size={14}/>{f}</li>)}</ul>
-    <Link href={p.href} className={p.name==='Max'?'flagship-plan-cta gold':'flagship-plan-cta'}>
+    <Link href={p.href} className={p.name==='Premium'?'flagship-plan-cta gold':'flagship-plan-cta'}>
      {p.name==='Free'?'Explore Free Tools':'View '+p.name+' Plan'} <ChevronRight size={16}/></Link>
    </div>)}
   </div>

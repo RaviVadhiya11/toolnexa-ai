@@ -5,7 +5,7 @@ import {adminDb} from '@/lib/admin';
 import {paypalBase,paypalPlanIdForCheckout,configuredPayPalPlanIds,paypalSubscription,paypalToken} from '@/lib/paypal';
 
 export const runtime='nodejs';
-import {paidTiers,billingPeriods,subscriptionPrices,type PaidTier,type BillingPeriod} from '@/lib/subscription-pricing';
+import {billingPeriods,publicPremiumPrices,type PaidTier,type BillingPeriod} from '@/lib/subscription-pricing';
 const noStore={'Cache-Control':'no-store'};
 
 export async function POST(request:NextRequest){
@@ -25,7 +25,7 @@ export async function POST(request:NextRequest){
   const body=await request.json();
   const tier=body?.tier as PaidTier;
   const billingPeriod=body?.billingPeriod ?? 'monthly';
-  if(typeof tier!=='string'||!paidTiers.includes(tier))
+  if(tier!=='Premium')
    return NextResponse.json({error:'Invalid subscription tier'},{status:400,headers:noStore});
   if(!billingPeriods.includes(billingPeriod as BillingPeriod))
    return NextResponse.json({error:'Invalid billing period'},{status:400,headers:noStore});
@@ -73,7 +73,7 @@ export async function POST(request:NextRequest){
    };
    const cycles=details.billing_cycles??[];
    const cycle=cycles[0];
-   const expectedPrice=Number(subscriptionPrices[tier][billingPeriod as BillingPeriod]);
+   const expectedPrice=Number(publicPremiumPrices[billingPeriod as BillingPeriod]);
    const expectedInterval=billingPeriod==='yearly'?'YEAR':'MONTH';
    const actualPrice=Number(cycle?.pricing_scheme?.fixed_price?.value);
    if(details.status!=='ACTIVE'||cycles.length!==1||cycle?.tenure_type!=='REGULAR'||

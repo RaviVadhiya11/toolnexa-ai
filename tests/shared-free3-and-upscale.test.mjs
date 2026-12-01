@@ -52,11 +52,13 @@ test('upscale preview uses shared daily quota, full download requires live PayPa
  assert.match(auth,/sub\.status==='ACTIVE'/);
  assert.match(auth,/sub\.custom_id===user\.id/);
 });
-test('pricing reflects Starter 2x, Pro 4K, Premium and Max 8K',()=>{
+test('public Premium pricing includes 2x, 4K and 8K exports; legacy access stays protected',()=>{
  const price=read('components/premium-pricing.tsx');
  assert.match(price,/2× image upscale/);
- assert.match(price,/4K upscale export/);
- assert.equal((price.match(/4K and 8K upscale export/g)||[]).length,2);
+ assert.match(price,/4K and 8K eligible upscale exports/);
+ assert.match(price,/1,500 tool runs per day/);
+ assert.match(price,/3 shared tool runs per UTC day/);
+ assert.match(read('lib/usage-limits.ts'),/Starter:500,Pro:1000,Premium:1500,Max:3000/);
 });
 
 

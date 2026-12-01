@@ -5,7 +5,7 @@ import {ManageSubscription} from '@/components/manage-subscription';
 import {browserSupabase} from '@/lib/supabase/client';
 import {tools} from '@/lib/tools';
 import {dailyLimits,quotaKey,readUsage} from '@/lib/usage-limits';
-import {subscriptionPrices,type BillingPeriod} from '@/lib/subscription-pricing';
+import {type BillingPeriod} from '@/lib/subscription-pricing';
 
 type Plan='Free'|'Starter'|'Pro'|'Premium'|'Max';
 const plans:Record<Exclude<Plan,'Free'>,{batch:number}>={
@@ -93,7 +93,7 @@ export default function Dashboard(){
    <div className="member-hero-meta" aria-label="Membership summary">
     <span>Current plan</span><strong>{displayPlan}</strong>
     <span>{paid?(billingPeriod==='yearly'?'Annual subscription':billingPeriod==='monthly'?'Monthly subscription':'Verified subscription'):'Free tools available'}</span>
-    {benefits&&billingPeriod&&plan&&plan!=='Free'&&<b>${subscriptionPrices[plan][billingPeriod]}/{billingPeriod==='yearly'?'year':'month'}</b>}
+    {benefits&&billingPeriod&&plan&&plan!=='Free'&&<b>See billing details below</b>}
    </div>
   </section>
   <div className="member-overview">

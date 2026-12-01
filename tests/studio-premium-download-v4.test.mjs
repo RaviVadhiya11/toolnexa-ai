@@ -12,7 +12,9 @@ test('premium download popup is reusable, has real plan links and does not navig
  assert.match(x,/target="_blank"/);
  assert.match(x,/onRetry\(\)/);
  assert.match(x,/Not now — keep my preview/);
- assert.match(x,/subscriptionPrices\[tier.name\]\.monthly/);
+ assert.match(x,/publicPremiumPrices\.monthly/);
+ const offers=x.slice(x.indexOf('const tiers='),x.indexOf('as const;',x.indexOf('const tiers=')));
+ assert.deepEqual([...offers.matchAll(/name:'([^']+)'/g)].map(m=>m[1]),['Premium']);
 });
 test('full-resolution canvas exists only in verified download path, while preview stays small',()=>{
  const ui=read('components/studio-upscale-panel.tsx');

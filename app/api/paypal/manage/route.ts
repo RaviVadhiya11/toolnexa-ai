@@ -8,7 +8,7 @@ const headers={'Cache-Control':'no-store'};
 const reply=(data:object,status=200)=>NextResponse.json(data,{status,headers});
 const activeStatuses=new Set(['ACTIVE','APPROVED','SUSPENDED']);
 type MemberRow={subscription_id:string;plan_id:string;status:string};
-type VerifiedMember={id:string;tier:string;billingPeriod:'monthly'|'yearly';status:string;nextBillingTime:string|null};
+type VerifiedMember={id:string;tier:string;billingPeriod:'monthly'|'yearly';status:string;price:string;nextBillingTime:string|null};
 async function currentUser(){
  const auth=await serverSupabase();
  const {data:{user},error}=auth?await auth.auth.getUser():{data:{user:null},error:null};
@@ -30,7 +30,7 @@ async function verifyRow(row:MemberRow,userId:string):Promise<VerifiedMember|nul
     subscription.custom_id!==userId)return null;
  const plan=planForPayPalPlan(subscription.plan_id);
  if(!plan)return null;
- return {id:subscription.id,tier:plan.tier,billingPeriod:plan.billingPeriod,status:subscription.status,
+ return {id:subscription.id,tier:plan.tier,billingPeriod:plan.billingPeriod,price:plan.price,status:subscription.status,
   nextBillingTime:subscription.status==='ACTIVE'?(subscription.billing_info?.next_billing_time??null):null};
 }
 

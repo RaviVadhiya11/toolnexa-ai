@@ -1,5 +1,5 @@
 import {batchLimits} from '@/lib/usage-limits';
-import {paidTiers,type BillingPeriod,type PaidTier} from '@/lib/subscription-pricing';
+import {paidTiers,publicPremiumPrices,subscriptionPrices,type BillingPeriod,type PaidTier} from '@/lib/subscription-pricing';
 export type {PaidTier,BillingPeriod} from '@/lib/subscription-pricing';
 export const paypalPlanId = process.env.PAYPAL_PLAN_ID || '';
 // Existing monthly identifiers remain unchanged.
@@ -16,12 +16,17 @@ export const paypalYearlyPlanIds:Record<PaidTier,string>={
  Premium:process.env.PAYPAL_PLAN_ID_PREMIUM_YEARLY || '',
  Max:process.env.PAYPAL_PLAN_ID_MAX_YEARLY || ''
 };
-export function planForPayPalPlan(planId:string):{tier:PaidTier;billingPeriod:BillingPeriod}|null{
+export const publicPremiumPlanIds:Record<BillingPeriod,string>={monthly:process.env.PAYPAL_PLAN_ID_PREMIUM_V2||'',yearly:process.env.PAYPAL_PLAN_ID_PREMIUM_V2_YEARLY||''};
+type BillingPlan={tier:PaidTier;billingPeriod:BillingPeriod;price:string};
+export function planForPayPalPlan(planId:string):BillingPlan|null{
  if(!planId)return null;
- const matches:{tier:PaidTier;billingPeriod:BillingPeriod}[]=[];
+ const matches:BillingPlan[]=[];
+ for(const billingPeriod of ['monthly','yearly'] as const){
+  if(publicPremiumPlanIds[billingPeriod]===planId)matches.push({tier:'Premium',billingPeriod,price:publicPremiumPrices[billingPeriod]});
+ }
  for(const tier of paidTiers){
-  if(paypalTierSettings[tier].planId===planId)matches.push({tier,billingPeriod:'monthly'});
-  if(paypalYearlyPlanIds[tier]===planId)matches.push({tier,billingPeriod:'yearly'});
+  if(paypalTierSettings[tier].planId===planId)matches.push({tier,billingPeriod:'monthly',price:subscriptionPrices[tier].monthly});
+  if(paypalYearlyPlanIds[tier]===planId)matches.push({tier,billingPeriod:'yearly',price:subscriptionPrices[tier].yearly});
  }
  // Never grant entitlements for a plan ID used by two configurations.
  return matches.length===1?matches[0]:null;
@@ -30,13 +35,14 @@ export function tierForPayPalPlan(planId:string):PaidTier|null{
  return planForPayPalPlan(planId)?.tier??null;
 }
 export function configuredPayPalPlanIds():string[]{
- const ids=paidTiers.flatMap(tier=>[paypalTierSettings[tier].planId,paypalYearlyPlanIds[tier]]);
+ const ids=[...paidTiers.flatMap(tier=>[paypalTierSettings[tier].planId,paypalYearlyPlanIds[tier]]),...Object.values(publicPremiumPlanIds)];
  return ids.filter(id=>!!id&&planForPayPalPlan(id)!==null);
 }
 export function paypalPlanIdForCheckout(tier:PaidTier,billingPeriod:BillingPeriod):string{
- if(tier==='Max' && (process.env.PAYPAL_MAX_CHECKOUT_ENABLED!=='true'||process.env.USAGE_DB_QUOTAS_ENABLED!=='true'))return '';
+ // PAYPAL_MAX_CHECKOUT_ENABLED no longer opens legacy Max checkout.
+ if(tier!=='Premium')return '';
  if(billingPeriod==='yearly'&&process.env.PAYPAL_YEARLY_CHECKOUT_ENABLED!=='true')return '';
- const id=billingPeriod==='monthly'?paypalTierSettings[tier].planId:paypalYearlyPlanIds[tier];
+ const id=publicPremiumPlanIds[billingPeriod];
  const match=planForPayPalPlan(id);
  return match?.tier===tier&&match.billingPeriod===billingPeriod?id:'';
 }
