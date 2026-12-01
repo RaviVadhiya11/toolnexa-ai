@@ -1336,5 +1336,5 @@ h1,h2,h3,h4,.flagship-brand-link{font-family:"Plus Jakarta Sans",Inter,ui-sans-s
 }
 
 /* Two public plans; retain responsive layout and the existing theme. */
-.flagship-plan-grid,.tier-grid.two-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:840px;margin-inline:auto}
-@media(max-width:550px){.flagship-plan-grid,.tier-grid.two-plan-grid{grid-template-columns:1fr}}
+.premium-shell .flagship-plan-grid,.premium-shell .tier-grid.two-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:840px;margin-inline:auto}
+@media(max-width:550px){.premium-shell .flagship-plan-grid,.premium-shell .tier-grid.two-plan-grid{grid-template-columns:1fr}}
