@@ -58,7 +58,7 @@ export default function Home(){return <div className="premium-home flagship-home
   <Link href="/dashboard"><Crown size={16}/> My Workspace</Link>
  </nav>
  <section className="flagship-metrics" aria-label="ToolNexa product features">
-  <div><strong>60 + 13</strong><span>Utilities + Studio workspaces</span></div>
+  <div><strong>60 + 14</strong><span>Utilities + Studio workspaces</span></div>
   <div><strong>Up to 8K</strong><span>Plan-gated export resolution</span></div>
   <div><strong>3 / day</strong><span>Shared Free tool runs</span></div>
   <div><strong>PayPal</strong><span>Verified subscription checkout</span></div>
@@ -73,7 +73,7 @@ export default function Home(){return <div className="premium-home flagship-home
  </section>
  <section className="flagship-section" aria-labelledby="flagship-studio-title">
   <div className="flagship-section-head"><div><span className="flagship-kicker gold">CREATOR STUDIO</span>
-    <h2 id="flagship-studio-title">13 premium-style Creator Studio workspaces</h2>
+    <h2 id="flagship-studio-title">14 premium-style Creator Studio workspaces</h2>
     <p>Open a real editor, not a simulated demo screen. See original and processed results in the same stage.</p></div>
    <Link href="/studio">All Studio tools <ArrowRight size={16}/></Link></div>
   <div className="flagship-studio-bento">
