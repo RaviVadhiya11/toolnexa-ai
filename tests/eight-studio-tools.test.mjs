@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const paths=[
+ '/studio/career',
  '/studio/ai-voice',
  '/studio/vector','/studio/image-to-vector','/studio/convert',
  '/studio/svg-editor','/studio/enhance','/studio/background-remove',
@@ -13,7 +14,7 @@ test('Studio landing page retains all original workspaces plus ZIP Maker and Bil
  const page=read('app/studio/page.tsx');
  for(const route of paths)assert.ok(page.includes("href:'"+route+"'"),'Missing route '+route);
  const cards=[...page.matchAll(/href:'\/studio\//g)];
- assert.equal(cards.length,paths.length,'All thirteen Studio workspaces should be visible');
+ assert.equal(cards.length,paths.length,'All fourteen Studio workspaces should be visible');
  assert.deepEqual([...page.matchAll(/href:'(\/studio\/[a-z-]+)'/g)].map(m=>m[1]).sort(),[...paths].sort());
  for(const route of paths)assert.ok(read('app'+route+'/page.tsx').includes('export default function'),'No Next.js page for '+route);
 });
