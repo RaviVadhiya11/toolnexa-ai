@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {voiceEntitlement,voiceUsage} from '@/lib/voice-entitlement';
 import {adminDb} from '@/lib/admin';
+import {validateCues} from '@/lib/voice-export';
 
 export const runtime='nodejs';
 export const maxDuration=60;
@@ -15,7 +16,7 @@ export async function GET(){
   if('error' in entitlement)return reply({error:entitlement.error,enabled},entitlement.status);
   const usage=await voiceUsage(entitlement);
   if(!usage)return reply({error:'Voice quota unavailable',enabled},503);
-  return reply({...usage,enabled});
+  return reply({...usage,enabled,accountId:entitlement.userId});
  }catch{return reply({error:'Voice service unavailable'},503)}
 }
 export async function POST(request:NextRequest){
@@ -49,7 +50,7 @@ export async function POST(request:NextRequest){
   if(!used||!Number.isSafeInteger(used.requests)||!Number.isSafeInteger(used.seconds)||used.requests<1||used.requests>entitlement.requestLimit||used.seconds<seconds||used.seconds>entitlement.secondLimit)return reply({error:'Invalid quota response'},503);
   const model='gemini-3.5-flash-lite';
   const outputFields=premium?fields:['transcript','summary'] as const;
-  const instruction=premium?'Return seven string fields: transcript, summary, notes, tasks, translation, email, flashcards. Draft only from the source.':'Return exactly two string fields: transcript and a short summary. Do not generate translations, emails, tasks, flashcards or other fields.';
+  const instruction=premium?'Return seven string fields: transcript, summary, notes, tasks, translation, email, flashcards. Draft only from the source. Also include subtitles: an array of objects with numeric start and end seconds relative to this clip and text in the original language. Estimate timing from audio, do not overlap cues, and never exceed clip duration. If uncertain return an empty array.':'Return exactly two string fields: transcript and a short summary. Do not generate translations, emails, tasks, flashcards or other fields.';
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),45000);
   let response:Response;
@@ -66,6 +67,6 @@ export async function POST(request:NextRequest){
   const output=JSON.parse(candidate.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('')||'null') as Record<string,unknown>|null;
   if(!output||outputFields.some(k=>typeof output[k]!=='string'||(output[k] as string).length>30000))return reply({error:'AI returned an incomplete result'},502);
   if(!(output.transcript as string).trim())return reply({error:'No clear speech detected'},422);
-  return reply({result:Object.fromEntries(fields.map(k=>[k,outputFields.some(f=>f===k)?output[k]:''])),premium,remainingRequests:entitlement.requestLimit-used.requests,remainingSeconds:entitlement.secondLimit-used.seconds,requestLimit:entitlement.requestLimit,secondLimit:entitlement.secondLimit,enabled:true});
+  return reply({result:Object.fromEntries(fields.map(k=>[k,outputFields.some(f=>f===k)?output[k]:''])),premium,subtitles:premium?validateCues(output.subtitles,(wav.length-44)/32000):[],accountId:entitlement.userId,remainingRequests:entitlement.requestLimit-used.requests,remainingSeconds:entitlement.secondLimit-used.seconds,requestLimit:entitlement.requestLimit,secondLimit:entitlement.secondLimit,enabled:true});
  }catch(error){return reply({error:error instanceof Error&&error.name==='AbortError'?'AI request timed out. Try shorter audio.':'Unable to process audio. Check the recording and try again.'},error instanceof SyntaxError?400:503)}
 }
