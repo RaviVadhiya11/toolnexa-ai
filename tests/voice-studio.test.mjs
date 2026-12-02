@@ -13,3 +13,16 @@ test('Voice landing, links, export and privacy disclosure exist',()=>{
  assert.match(read('components/voice-studio.tsx'),/Download TXT/);
  assert.match(read('app/privacy/page.tsx'),/short audio clip and translation language/);
 });
+
+test('Voice studio premium responsive controls keep raw file input visually hidden',()=>{
+ const ui=read('components/voice-studio.tsx'),css=read('app/studio/ai-voice/voice.css');
+ assert.match(ui,/fileInput\.current\?\.click\(\)/);
+ assert.match(ui,/className="voice-file-input"/);
+ assert.match(ui,/checked=\{consent\}/);
+ assert.match(ui,/disabled=\{!audio\|\|!consent\|\|locked\}/);
+ assert.match(css,/\.voice-file-input\{position:absolute!important;width:1px!important/);
+ assert.match(css,/grid-template-columns:minmax\(0,1fr\)/);
+ assert.match(css,/@media\(max-width:360px\)/);
+ assert.match(css,/\.voice-studio-nav\{position:relative!important/);
+ assert.match(read('app/studio/layout.tsx'),/ai-voice\/voice\.css/);
+});

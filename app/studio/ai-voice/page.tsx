@@ -3,13 +3,14 @@ import type {Metadata} from 'next';
 import {VoiceStudio} from '@/components/voice-studio';
 import {ToolSearchGuide} from '@/components/tool-search-guide';
 import {toolMetadata} from '@/lib/tool-seo';
-import './voice.css';
+import {Mic,AudioLines,ArrowLeft} from 'lucide-react';
 export const metadata:Metadata=toolMetadata('studio/ai-voice','/studio/ai-voice');
 export default function VoicePage(){return <main className="studio-home suite-home voice-page">
- <Link href="/studio" className="button outline">← All Studio tools</Link>
- <span className="studio-eyebrow">TOOLNEXA AI · VOICE WORKSPACE</span>
- <h1>AI Voice to Text &amp; Smart Notes Studio</h1>
- <p>Speak anything. Create organized notes, transcripts, summaries, translations and email drafts from short audio recordings. Edit your results and export your notes.</p>
+ <header className="voice-hero">
+  <div className="voice-hero-top"><Link href="/studio" className="voice-back"><ArrowLeft size={16}/> All studios</Link><span className="voice-hero-kicker">TOOLNEXA AI · VOICE WORKSPACE</span></div>
+  <div className="voice-hero-title"><span className="voice-hero-icon"><Mic size={28}/></span><h1>AI Voice <span>Studio</span></h1><AudioLines className="voice-hero-art" aria-hidden="true"/></div>
+  <p>AI voice to text &amp; smart notes. Create transcripts, summaries, translations and email drafts from short audio recordings. Edit and export your results.</p>
+ </header>
  <VoiceStudio/>
  <section className="studio-panel voice-guide"><h2>How to convert audio to text online</h2><ol><li>Record a short voice memo or upload a supported audio file.</li><li>Choose a translation language, review the privacy notice and sign in for cloud AI processing.</li><li>Review the transcript, meeting summary, study notes and action items. Edit anything that needs correction.</li><li>Copy the result, download a text file or use your browser print dialog to save a PDF.</li></ol>
  <h2>For students, creators and professionals</h2><p>Turn lecture excerpts into revision notes and flashcards, short meeting recordings into follow-up tasks, and spoken ideas into editable email drafts. Review the original recording before publishing or sharing.</p>
