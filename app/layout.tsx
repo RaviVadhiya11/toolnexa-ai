@@ -10,7 +10,7 @@ const site=CANONICAL_SITE_URL;
 const siteSchema={
  '@context':'https://schema.org',
  '@graph':[
-  {'@type':'Organization','@id':site+'#organization',name:'ToolNexa AI',url:site,email:SUPPORT_EMAIL,contactPoint:{'@type':'ContactPoint',contactType:'customer support',email:SUPPORT_EMAIL,url:site+'/contact'}},
+  {'@type':'Organization','@id':site+'#organization',name:'ToolNexa AI',url:site,logo:site+'/apple-icon.png',email:SUPPORT_EMAIL,contactPoint:{'@type':'ContactPoint',contactType:'customer support',email:SUPPORT_EMAIL,url:site+'/contact'}},
   {'@type':'WebSite','@id':site+'#website',name:'ToolNexa AI',url:site,
    publisher:{'@id':site+'#organization'},inLanguage:'en'},
   {'@type':'WebApplication','@id':site+'#application',name:'ToolNexa AI',url:site,
