@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Voice AI uses server-only auth, consent, bounded PCM and atomic quota',()=>{
  const api=read('app/api/ai/voice/route.ts');
- for(const token of ['VOICE_AI_ENABLED','auth.getUser()','body.consent!==true','reserve_social_ai_usage','90*16000*2','audio/wav','x-goog-api-key'])assert.ok(api.includes(token),token);
+ for(const token of ['VOICE_AI_ENABLED','voiceEntitlement()','body.consent!==true','reserve_voice_ai_usage','90*16000*2','audio/wav','x-goog-api-key'])assert.ok(api.includes(token),token);
  assert.doesNotMatch(read('components/voice-studio.tsx'),/GEMINI_API_KEY|x-goog-api-key/);
 });
 test('Voice landing, links, export and privacy disclosure exist',()=>{
@@ -25,4 +25,18 @@ test('Voice studio premium responsive controls keep raw file input visually hidd
  assert.match(css,/@media\(max-width:360px\)/);
  assert.match(css,/\.voice-studio-nav\{position:relative!important/);
  assert.match(read('app/studio/layout.tsx'),/ai-voice\/voice\.css/);
+});
+
+test('Voice plan is server-derived and premium fields never returned to free accounts',()=>{
+ const api=read('app/api/ai/voice/route.ts'),member=read('lib/voice-entitlement.ts');
+ assert.match(member,/verifyStudioMember\(\)/);
+ assert.match(api,/p_premium:premium/);
+ assert.match(api,/Math.ceil\(\(wav.length-44\)\/32000\)/);
+ assert.match(api,/premium\?fields:\['transcript','summary'\]/);
+ assert.match(api,/outputFields.some\(f=>f===k\)/);
+ const sql=read('supabase/migrations/20261202124508_voice_ai_monthly_limits.sql');
+ assert.match(sql,/then 7200 else 270/);
+ assert.match(sql,/then 100 else 3/);
+ assert.match(sql,/security invoker/);
+ assert.match(sql,/revoke all on function/);
 });
