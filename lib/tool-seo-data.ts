@@ -421,6 +421,12 @@ const entries:Record<string,[string,string,string,string]>={
     "Select a preset that matches the exact application or social platform. Check official photo dimensions and face requirements; acceptance is not guaranteed.",
     "passport-photo-maker,aspect-ratio-resizer,image-cropper"
   ],
+  "studio/ai-voice": [
+    "AI Voice to Text & Smart Notes Studio Online",
+    "Record or upload short audio clips to generate AI transcripts, summaries, translations, action items and study notes. Edit and export results.",
+    "Use clear speech in a quiet setting, choose the translation language and check names and numbers in the transcript. Cloud processing requires consent and a signed-in account.",
+    "word-counter,text-to-pdf,ai-title-hashtag-generator"
+  ],
   "studio/zip-maker": [
     "ZIP File Maker Online – Compress Files & Folders",
     "Create ZIP archives locally with files, folders and compression options. Export limits depend on your Starter to Max subscription.",
