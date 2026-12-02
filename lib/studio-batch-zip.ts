@@ -1,14 +1,14 @@
 /** A tiny standards-conformant ZIP writer using the uncompressed STORE method.
  * No external script/CDN; output is created locally in the browser.
  * CRC-32 is required by ZIP readers, so each entry is checked before packaging. */
-export async function packageImagesAsZip(files:{name:string;blob:Blob}[]):Promise<Blob>{
+export async function packageImagesAsZip(files:{name:string;blob:Blob}[],preserveOfficePaths=false):Promise<Blob>{
  const enc=new TextEncoder(),entries:BlobPart[]=[],directory:BlobPart[]=[];
  const table=new Uint32Array(256);
  for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;table[n]=c>>>0}
  const crc32=(arr:Uint8Array)=>{let c=0xffffffff;for(const b of arr)c=(c>>>8)^table[(c^b)&0xff];return (c^0xffffffff)>>>0};
  let offset=0,dirBytes=0;
  for(const file of files){
-  const raw=new Uint8Array(await file.blob.arrayBuffer()),name=enc.encode(file.name.replaceAll('..','').replaceAll('/','-'));
+  const raw=new Uint8Array(await file.blob.arrayBuffer()),name=enc.encode(preserveOfficePaths&&['_rels/.rels','word/document.xml','[Content_Types].xml'].includes(file.name)?file.name:file.name.replaceAll('..','').replaceAll('/','-'));
   if(raw.byteLength>0xffffffff||name.byteLength>65535)throw Error('File too large for ZIP archive');
   const crc=crc32(raw);
   const head=new Uint8Array(30+name.length),h=new DataView(head.buffer);

@@ -2,7 +2,9 @@ import {serverSupabase} from '@/lib/supabase/server';
 import {adminDb} from '@/lib/admin';
 import {verifyStudioMember} from '@/lib/studio-membership';
 
-export async function voiceEntitlement(){
+type VoiceEntitlement={userId:string;premium:boolean;requestLimit:number;secondLimit:number};
+type VoiceEntitlementError={error:string;status:number};
+export async function voiceEntitlement():Promise<VoiceEntitlement|VoiceEntitlementError>{
  const auth=await serverSupabase();
  if(!auth)return {error:'Account service unavailable',status:503} as const;
  const {data:{user},error}=await auth.auth.getUser();

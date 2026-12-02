@@ -24,6 +24,7 @@ export default function Dashboard(){
  const [status,setStatus]=useState<'checking'|'ready'|'error'>('checking');
  const [signedIn,setSignedIn]=useState(false);
  const [dailyUsed,setDailyUsed]=useState(0);
+ const [voice,setVoice]=useState<{remainingRequests:number;remainingSeconds:number;enabled:boolean}|null>(null);
  useEffect(()=>{
   try{
    const stored=JSON.parse(localStorage.getItem('toolnexa-recent')||'[]');
@@ -50,6 +51,7 @@ export default function Dashboard(){
       setDailyUsed(allowance.used);
      else setDailyUsed(readUsage(quotaKey(owner)));
     }catch{setDailyUsed(readUsage(quotaKey(owner)))}
+    try{const response=await fetch('/api/ai/voice',{cache:'no-store'});const v=await response.json();if(active)setVoice(response.ok?v:null)}catch{if(active)setVoice(null)}
     setStatus('ready');
    }catch{if(active){setStatus('error');setPlan(null);setBillingPeriod(null)}}
   };
@@ -101,6 +103,7 @@ export default function Dashboard(){
    <div className="member-metric"><span>Daily tool uses left</span><strong>{status==='ready'?Math.max(0,dailyLimits[plan??'Free']-dailyUsed):'—'}</strong><small>{status==='ready'?dailyUsed+' / '+dailyLimits[plan??'Free']+' used today · '+plan+' plan':'Verifying allowance'}</small></div>
    <div className="member-metric"><span>Recent tools</span><strong>{recent.length}</strong><small>Saved on this device</small></div>
   </div>
+  <section className="member-section" aria-label="Voice AI allowance"><div className="member-section-title"><div><h2>Voice AI monthly allowance</h2><p>{voice?(voice.remainingSeconds/60).toFixed(1)+' minutes · '+voice.remainingRequests+' requests left this UTC month':'Sign in to view verified Voice AI allowance.'}{voice&&!voice.enabled&&' · Cloud activation pending'}</p></div><Link href="/studio/ai-voice">Open Voice Studio →</Link></div></section>
   <section className="member-section flagship-dashboard-studio" aria-label="Creator Studio shortcuts">
    <div className="member-section-title"><div><h2>Creator Studio Workspaces</h2><p className="muted">Direct access to your real editors. Download rights depend on verified plan eligibility.</p></div><Link href="/studio">Browse all →</Link></div>
    <div className="flagship-dashboard-quick">
