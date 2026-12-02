@@ -14,7 +14,7 @@ export function ToolSearchGuide({seoKey,studio=false}:{seoKey:string;studio?:boo
  {studio&&<SeoJsonLd data={schema}/>}
  <h2>About {seo.title.split(' – ')[0]}</h2><p>{seo.description}</p>
  <h3 className="mt-4 font-semibold">Tips for better results</h3><p>{seo.guide}</p>
- <p className="small-note mt-4">{seoKey==="studio/ai-voice"?<>Manual notes and TXT/print exports are local. Cloud AI uses a separate signed-in pilot allowance; paid audio minutes are not available yet.</>:<>Preview and usage depend on the tool. File downloads require an eligible active subscription; see <Link href="/pricing">plans and daily allowances</Link> for details.</>}</p>
+ <p className="small-note mt-4">{seoKey==="studio/ai-voice"?<>Manual notes and TXT/print exports are local. Cloud AI has separate signed-in monthly allowances: Free 3 clips, eligible paid accounts 120 minutes or 100 clips. Availability depends on configuration and daily capacity.</>:<>Preview and usage depend on the tool. File downloads require an eligible active subscription; see <Link href="/pricing">plans and daily allowances</Link> for details.</>}</p>
  {related.length>0&&<><h3 className="mt-4 font-semibold">Related tools</h3><div className="tool-related-grid">{related.map(key=><Link key={key} className="tool-related-card" href={key.startsWith('studio/')?'/'+key:'/tools/'+key}><strong>{toolSeo[key].title.split(' – ')[0]}</strong></Link>)}</div></>}
  </section>
 }

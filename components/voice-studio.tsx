@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
-import {Mic,Square,UploadCloud,FolderOpen,Timer,HardDrive,Languages,ChevronDown,ShieldCheck,Info,Sparkles,FileText,ListChecks,NotebookPen,Mail,Copy,Download,Printer,RotateCcw,AudioLines,LoaderCircle,BookOpen,CheckCircle2} from 'lucide-react';
+import {Mic,Square,UploadCloud,FolderOpen,Timer,HardDrive,Languages,ChevronDown,ShieldCheck,Info,Sparkles,FileText,ListChecks,NotebookPen,Mail,Copy,Download,Printer,RotateCcw,AudioLines,LoaderCircle,BookOpen,CheckCircle2,Crown,LockKeyhole} from 'lucide-react';
 
 const sections=[['transcript','Transcript'],['summary','Summary'],['notes','Smart notes'],['tasks','Action items'],['translation','Translation'],['email','Email draft'],['flashcards','Flashcards']] as const;
 type Field=typeof sections[number][0];
@@ -27,8 +27,19 @@ async function prepareAudio(blob:Blob){
  }finally{await context.close()}
 }
 export function VoiceStudio(){
- const [audio,setAudio]=useState<Blob|null>(null),[name,setName]=useState(''),[url,setUrl]=useState(''),[language,setLanguage]=useState('English'),[consent,setConsent]=useState(false),[recording,setRecording]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[result,setResult]=useState<Result>(empty),[tab,setTab]=useState<Field>('transcript');
+ const [audio,setAudio]=useState<Blob|null>(null),[name,setName]=useState(''),[url,setUrl]=useState(''),[language,setLanguage]=useState('Original'),[consent,setConsent]=useState(false),[recording,setRecording]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[result,setResult]=useState<Result>(empty),[tab,setTab]=useState<Field>('transcript');
  const [starting,setStarting]=useState(false),[elapsed,setElapsed]=useState(0);
+ const [access,setAccess]=useState<{premium:boolean;remainingRequests:number;remainingSeconds:number;requestLimit:number;secondLimit:number;enabled:boolean}|null>(null);
+ const [accessError,setAccessError]=useState(''),[upgrade,setUpgrade]=useState(false);
+ const premium=access?.premium===true;
+ async function refreshAccess(){
+  try{const response=await fetch('/api/ai/voice',{cache:'no-store'});const data=await response.json();
+   if(!mounted.current)return;
+   if(!response.ok){setAccess(null);setAccessError(data.error||'Voice access unavailable');return}
+   setAccess(data);setAccessError('');if(!data.premium)setLanguage('Original');
+  }catch{if(mounted.current)setAccessError('Voice access unavailable')}
+ }
+ useEffect(()=>{void refreshAccess()},[]);
  const fileInput=useRef<HTMLInputElement>(null);
  const recorder=useRef<MediaRecorder|null>(null),stream=useRef<MediaStream|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null),mounted=useRef(true);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;if(timer.current)clearTimeout(timer.current);if(recorder.current?.state==='recording')recorder.current.stop();stream.current?.getTracks().forEach(t=>t.stop())}},[]);
@@ -57,7 +68,8 @@ export function VoiceStudio(){
    const encoded=await prepareAudio(audio);
    const response=await fetch('/api/ai/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audio:encoded,language,consent:true})});
    const data=await response.json();
-   if(!response.ok)throw Error(data.error||'AI unavailable');
+   if(!response.ok){if(data.code==='UPGRADE_REQUIRED')setUpgrade(true);await refreshAccess();throw Error(data.error||'AI unavailable')}
+   setAccess({premium:data.premium,remainingRequests:data.remainingRequests,remainingSeconds:data.remainingSeconds,requestLimit:data.requestLimit,secondLimit:data.secondLimit,enabled:true});
    setResult(data.result as Result);setTab('transcript');setMessage('Ready. Review the AI output against your audio before using it.');
   }catch(e){setMessage(e instanceof Error?e.message:'Unable to process this file')}
   finally{setBusy(false)}
@@ -73,6 +85,7 @@ export function VoiceStudio(){
  return <div className="voice-workspace">
  <section className="studio-panel voice-input" aria-labelledby="voice-source-title">
   <div className="voice-step"><span>01</span> AUDIO SOURCE</div>
+  <div className="voice-plan-panel"><div><strong>{premium?'Premium Voice AI':'Free Voice AI'}</strong><small>{access?access.remainingRequests+' / '+access.requestLimit+' clips left · '+(access.remainingSeconds/60).toFixed(1)+' min left this UTC month':accessError||'Checking account allowance…'}</small>{access&&!access.enabled&&<small>Cloud AI activation pending.</small>}</div>{!premium&&<button type="button" className="studio-secondary" onClick={()=>setUpgrade(true)}><Crown size={16}/> Upgrade</button>}</div>
   <div className="voice-heading"><h2 id="voice-source-title">Record or upload audio</h2><p>Capture a voice memo or choose an audio file. Turn your ideas into organized AI notes.</p></div>
   <button type="button" className="voice-record" disabled={busy||starting} onClick={recording?stop:start}>
    <span className={'voice-wave'+(recording?' is-recording':'')} aria-hidden="true">{Array.from({length:35},(_,i)=><i key={i} style={{height:(9+Math.abs(Math.sin(i*1.6)*Math.cos(i*.23))*38)+'px',animationDelay:(i%9)*-.09+'s'}}/>)}</span>
@@ -89,11 +102,11 @@ export function VoiceStudio(){
   {name&&<div className="voice-file-ready"><CheckCircle2 size={18}/><span><strong>{name}</strong><small>{audio?(audio.size/1024/1024).toFixed(2)+' MB · Audio selected':''}</small></span></div>}
   {url&&<audio controls src={url}/>}
   <div className="voice-limits"><span><Timer size={17}/> 90 sec / clip</span><span><HardDrive size={17}/> 20 MB max</span></div>
-  <div className="voice-language"><label htmlFor="voice-language"><Languages size={21}/> <span>Translation language</span></label><div className="voice-select-wrap"><select id="voice-language" value={language} disabled={locked} onChange={e=>setLanguage(e.target.value)}>{languages.map(l=><option key={l}>{l}</option>)}</select><ChevronDown size={17} aria-hidden="true"/></div></div>
+  <div className="voice-language"><label htmlFor="voice-language"><Languages size={21}/> <span>Translation language</span></label><div className="voice-select-wrap"><select id="voice-language" value={language} disabled={locked||!premium} onChange={e=>setLanguage(e.target.value)}>{languages.map(l=><option key={l}>{l}</option>)}</select><ChevronDown size={17} aria-hidden="true"/></div></div>
   <label className="voice-consent"><input type="checkbox" checked={consent} disabled={locked} onChange={e=>setConsent(e.target.checked)}/><span><strong>Permission &amp; consent</strong><small>I have permission to process this recording and agree to send its audio to Google Gemini through ToolNexa AI.</small></span></label>
   <div className="voice-info"><Info size={17}/><p>Format support depends on your browser. Recording stops automatically. Free-tier provider data may be used to improve its services. Do not upload confidential recordings. <Link href="/privacy">Privacy policy</Link>.</p></div>
   <button type="button" className="voice-generate" disabled={!audio||!consent||locked} onClick={generate}>{busy?<LoaderCircle size={20} className="voice-spin"/>:<Sparkles size={21}/>} {busy?'Processing audio…':'Generate AI notes'}</button>
-  <div className="voice-quota"><ShieldCheck size={18}/><p>Cloud AI pilot · 3 shared requests per account per UTC day, 30 globally. Not a subscription-minute allowance. <Link href="/login">Sign in</Link></p></div>
+  <div className="voice-quota"><ShieldCheck size={18}/><p>Free: 3 clips/month. Premium: 120 minutes or 100 clips/month, whichever comes first. 90 seconds per clip. UTC calendar month; attempted AI processing consumes allowance even if the provider fails. Daily service capacity applies. <Link href="/login">Sign in</Link></p></div>
   <button type="button" className="studio-secondary voice-reset" disabled={locked} onClick={reset}><RotateCcw size={16}/> Clear workspace</button>
   <p className="voice-status" role="status" aria-live="polite">{message}</p>
  </section>
@@ -101,11 +114,11 @@ export function VoiceStudio(){
   <div className="voice-step"><span>02</span> SMART OUTPUT</div>
   <div className="voice-heading"><h2 id="voice-result-title">Your voice, organized</h2><p>Review, edit and export your results in one workspace.</p></div>
   <div className="voice-output-overview"><AudioLines size={24}/><span><strong>{completed?completed+' of 7 sections ready':'Ready for your ideas'}</strong><small>{completed?'Review each section before sharing.':'Generate with AI or write your own notes.'}</small></span></div>
-  <div className="voice-tabs" aria-label="Output type">{sections.map(([key,label])=>{const Icon=icons[key];return <button type="button" key={key} className="studio-secondary" aria-pressed={tab===key} onClick={()=>setTab(key)}><Icon size={17}/>{label}{result[key].trim()&&<span className="voice-tab-dot" aria-label="Has content"/>}</button>})}</div>
+  <div className="voice-tabs" aria-label="Output type">{sections.map(([key,label])=>{const Icon=icons[key];return <button type="button" key={key} className="studio-secondary" aria-pressed={tab===key} onClick={()=>{if(key!=='transcript'&&key!=='summary'&&!premium){setUpgrade(true);return}setTab(key)}}><Icon size={17}/>{label}{!premium&&key!=='transcript'&&key!=='summary'&&<LockKeyhole size={12}/>}{result[key].trim()&&<span className="voice-tab-dot" aria-label="Has content"/>}</button>})}</div>
   <div className="voice-editor-title"><label htmlFor="voice-output">{sections.find(([key])=>key===tab)?.[1]}</label><span>{result[tab].length.toLocaleString()} characters · Editable</span></div>
   <textarea id="voice-output" rows={12} value={result[tab]} disabled={busy} placeholder="Generate from audio or type your own notes here." onChange={e=>setResult(previous=>({...previous,[tab]:e.target.value}))}/>
   <div className="voice-actions"><button type="button" className="studio-secondary" disabled={!result[tab]} onClick={copy}><Copy size={17}/> Copy</button><button type="button" className="voice-export" disabled={!all()} onClick={download}><Download size={17}/> Download TXT</button><button type="button" className="studio-secondary" disabled={!all()} onClick={()=>window.print()}><Printer size={17}/> Print / Save PDF</button></div>
   <div className="voice-info"><Info size={17}/><p>AI can mishear speech or misunderstand context. Check names, numbers and important details.</p></div>
- </section><div className="voice-print"><h1>ToolNexa Voice Notes</h1>{sections.filter(([key])=>result[key].trim()).map(([key,label])=><section key={key}><h2>{label}</h2><p>{result[key]}</p></section>)}</div>
+ </section>{upgrade&&<div className="voice-upgrade-backdrop" onClick={e=>{if(e.target===e.currentTarget)setUpgrade(false)}}><section className="voice-upgrade-dialog" role="dialog" aria-modal="true" aria-labelledby="voice-upgrade-title" onKeyDown={e=>{if(e.key==='Escape')setUpgrade(false)}}><button type="button" className="voice-upgrade-close" autoFocus aria-label="Close upgrade" onClick={()=>setUpgrade(false)}>×</button><Crown size={34}/><h2 id="voice-upgrade-title">Unlock Voice AI Premium</h2><p>120 audio minutes or 100 clips each UTC month, advanced AI summaries, translation, notes, action items, emails and flashcards.</p><strong>$5.99 / month</strong><p>Or $59.99 billed yearly. Same existing ToolNexa subscription. Cloud availability and daily service capacity apply.</p><Link className="button" href="/pricing?plan=Premium">View Premium checkout</Link><button type="button" className="voice-upgrade-later" onClick={()=>setUpgrade(false)}>Continue with Free</button></section></div>}<div className="voice-print"><h1>ToolNexa Voice Notes</h1>{sections.filter(([key])=>result[key].trim()).map(([key,label])=><section key={key}><h2>{label}</h2><p>{result[key]}</p></section>)}</div>
  </div>
 }
