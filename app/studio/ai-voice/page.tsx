@@ -1,0 +1,18 @@
+import Link from 'next/link';
+import type {Metadata} from 'next';
+import {VoiceStudio} from '@/components/voice-studio';
+import {ToolSearchGuide} from '@/components/tool-search-guide';
+import {toolMetadata} from '@/lib/tool-seo';
+import './voice.css';
+export const metadata:Metadata=toolMetadata('studio/ai-voice','/studio/ai-voice');
+export default function VoicePage(){return <main className="studio-home suite-home voice-page">
+ <Link href="/studio" className="button outline">← All Studio tools</Link>
+ <span className="studio-eyebrow">TOOLNEXA AI · VOICE WORKSPACE</span>
+ <h1>AI Voice to Text &amp; Smart Notes Studio</h1>
+ <p>Speak anything. Create organized notes, transcripts, summaries, translations and email drafts from short audio recordings. Edit your results and export your notes.</p>
+ <VoiceStudio/>
+ <section className="studio-panel voice-guide"><h2>How to convert audio to text online</h2><ol><li>Record a short voice memo or upload a supported audio file.</li><li>Choose a translation language, review the privacy notice and sign in for cloud AI processing.</li><li>Review the transcript, meeting summary, study notes and action items. Edit anything that needs correction.</li><li>Copy the result, download a text file or use your browser print dialog to save a PDF.</li></ol>
+ <h2>For students, creators and professionals</h2><p>Turn lecture excerpts into revision notes and flashcards, short meeting recordings into follow-up tasks, and spoken ideas into editable email drafts. Review the original recording before publishing or sharing.</p>
+ <h2>Frequently asked questions</h2><h3>Can I transcribe MP3 or WAV audio?</h3><p>Yes, if your browser can decode the file. Clips must be 90 seconds or shorter and source files under 20 MB. The browser converts audio into a standard mono WAV before cloud processing.</p><h3>Does the tool support multilingual notes?</h3><p>The AI attempts to preserve the original transcript and can generate a translation in one of the listed languages. Accuracy depends on accent, audio quality and language.</p><h3>Are recordings private?</h3><p>Audio preview and manual editing happen in the browser. Cloud AI generation explicitly sends audio to Google Gemini through our server; avoid confidential information and obtain consent. See our <Link href="/privacy">privacy policy</Link>.</p><h3>Is the AI available for free?</h3><p>The signed-in pilot has a shared AI quota and requires cloud configuration. Manual notes editing and local text export remain available without AI. Paid monthly audio minutes are not offered yet.</p></section>
+ <ToolSearchGuide seoKey="studio/ai-voice" studio/>
+ </main>}
