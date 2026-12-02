@@ -8,9 +8,9 @@ test('guest social title tool starts with working private offline suggestions, A
  assert.match(runner,/useState<'gemini'\|'offline'>\('offline'\)/);
  assert.match(runner,/aiMode==='offline'/);
  assert.match(runner,/socialSuggestions\(text,option,'professional'\)/);
- assert.match(runner,/Google Gemini AI · signed-in free preview/);
+ assert.match(runner,/Cloud AI · signed-in free preview/);
  assert.match(runner,/Offline Smart Mode · no external API/);
- assert.match(runner,/No text is sent to Google in Offline Smart Mode/);
+ assert.match(runner,/No text is sent to AI providers in Offline Smart Mode/);
 });
 
 test('standard and advanced tools show the same upgrade or storage error when local quota is exhausted',()=>{
