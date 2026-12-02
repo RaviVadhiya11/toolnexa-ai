@@ -35,8 +35,8 @@ export async function routeText<T>(configs:Config[],validate:(raw:string)=>T,req
  }
  throw new AiUnavailable(last);
 }
-export function fallbackTextConfigs(system:string,prompt:string):Config[]{
- const messages=[{role:'system',content:system+' Return a JSON object with keys titles, hashtags, caption, description.'},{role:'user',content:prompt}];
+export function fallbackTextConfigs(system:string,prompt:string,jsonInstruction=' Return a JSON object with keys titles, hashtags, caption, description.'):Config[]{
+ const messages=[{role:'system',content:system+jsonInstruction},{role:'user',content:prompt}];
  const out:Config[]=[];
  const groq=process.env.GROQ_API_KEY;
  const cloud=process.env.CLOUDFLARE_API_TOKEN,account=process.env.CLOUDFLARE_ACCOUNT_ID;

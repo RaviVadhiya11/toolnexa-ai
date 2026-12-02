@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 const tools=[
+ {path:'/studio/career',name:'AI Career',icon:'📄'},
  {path:'/studio/ai-voice',name:'AI Voice',icon:'🎙️'},
  {path:'/studio/bill-maker',name:'Bill & Invoice',icon:'🧾'},
  {path:'/studio/vector',name:'Logo Studio',icon:'✦'},
