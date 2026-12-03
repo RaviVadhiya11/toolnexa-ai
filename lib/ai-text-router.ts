@@ -1,11 +1,14 @@
 // Server-only: imported by the authenticated social generation route.
 export type Provider='Gemini'|'Groq'|'Cloudflare'|'OpenRouter';
-type Config={provider:Provider;model:string;url:string;headers:Record<string,string>;body:object};
+export type Config={provider:Provider;model:string;url:string;headers:Record<string,string>;body:object};
+export type AttemptHooks={before:(provider:Provider)=>Promise<boolean>;after:(provider:Provider,success:boolean)=>Promise<void>};
 export class AiUnavailable extends Error{constructor(public status:number){super('AI service unavailable')}}
 const retryable=(status:number)=>status===429||status===402||status>=500;
-export async function routeText<T>(configs:Config[],validate:(raw:string)=>T,request:typeof fetch=fetch):Promise<{value:T;provider:Provider;model:string}>{
+export async function routeText<T>(configs:Config[],validate:(raw:string)=>T,request:typeof fetch=fetch,hooks?:AttemptHooks):Promise<{value:T;provider:Provider;model:string}>{
  let last=503;
  for(const c of configs){
+  if(hooks&&!await hooks.before(c.provider)){last=429;continue}
+  let success=false;
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),10000);
   try{
@@ -23,6 +26,7 @@ export async function routeText<T>(configs:Config[],validate:(raw:string)=>T,req
    const raw=c.provider==='Gemini'?candidate?.content?.parts?.filter((p:{thought?:boolean})=>!p.thought).map((p:{text?:string})=>p.text||'').join(''):c.provider==='Cloudflare'?data.result?.response:choice?.message?.content;
    if(typeof raw!=='string'||raw.length>15000||raw.length<2)throw new AiUnavailable(502);
    const value=validate(raw);
+   success=true;
    return {value,provider:c.provider,model:c.model};
   }catch(error){
    if(error instanceof AiUnavailable)throw error;
@@ -31,7 +35,7 @@ export async function routeText<T>(configs:Config[],validate:(raw:string)=>T,req
    }
    // Malformed output is not a reason to bypass provider safety or spend again.
    throw new AiUnavailable(502);
-  }finally{clearTimeout(timeout)}
+  }finally{clearTimeout(timeout);if(hooks)await hooks.after(c.provider,success).catch(()=>{})}
  }
  throw new AiUnavailable(last);
 }
