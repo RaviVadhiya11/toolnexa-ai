@@ -159,6 +159,8 @@ export function Shell({children}:{children:React.ReactNode}){
       <Link href="/privacy">Privacy Policy</Link>
       <Link href="/terms">Terms &amp; Conditions</Link>
       <Link href="/billing">Billing &amp; Cancellation</Link>
+      <Link href="/billing#refunds">Refund Policy</Link>
+      <Link href="/privacy#cookies">Cookie Policy</Link>
       <Link href="/contact">Contact &amp; Support</Link>
      </nav>
      <p>© {new Date().getFullYear()} ToolNexa AI. All rights reserved.</p>
