@@ -290,9 +290,9 @@ const entries:Record<string,[string,string,string,string]>={
     "age-calculator,timestamp-converter"
   ],
   "resume-builder": [
-    "Resume Builder Online – Create Resume PDF",
-    "Prepare a simple resume from your details and export a clean PDF with an eligible plan.",
-    "Use accurate employment and education information, concise achievements and a readable structure. Review the final document before applying.",
+    "AI Resume Builder & Career Studio – Create Resume PDF",
+    "Build a professional resume with live preview, three templates, job keyword matching, AI career drafts and PDF print or paid Word export.",
+    "Enter accurate experience and education, select a template and compare relevant job keywords. Review optional AI drafts for accuracy before applying. Save PDF through the print dialog or export a paid Word file.",
     "text-to-pdf,word-counter"
   ],
   "text-compare": [

@@ -11,7 +11,7 @@ export default function ToolsPage(){return <div className="premium-tools-page">
  <section className="tools-studio-spotlight" aria-labelledby="tools-studio-spotlight-title">
   <div className="tools-studio-spotlight-top">
    <span className="tools-studio-spotlight-kicker"><Sparkles size={15} aria-hidden="true"/> CREATOR WORKSPACES</span>
-   <span className="tools-studio-spotlight-count">13 Studios</span>
+   <span className="tools-studio-spotlight-count">14 Studios</span>
   </div>
   <div className="tools-studio-spotlight-content">
    <h2 id="tools-studio-spotlight-title">Create more with <span>ToolNexa Studio</span></h2>
@@ -23,6 +23,7 @@ export default function ToolsPage(){return <div className="premium-tools-page">
   <div className="tools-studio-spotlight-actions">
    <Link className="tools-studio-primary" href="/studio">Explore All Studios <Sparkles size={17} aria-hidden="true"/></Link>
    <nav className="tools-studio-shortcuts" aria-label="Popular Studio tools">
+    <Link href="/studio/career">AI Resume &amp; Career <span aria-hidden="true">↗</span></Link>
     <Link href="/studio/ai-voice">AI Voice &amp; Notes <span aria-hidden="true">↗</span></Link>
     <Link href="/studio/image-to-vector">Image to Vector <span aria-hidden="true">↗</span></Link>
     <Link href="/studio/passport-social">Passport Photos <span aria-hidden="true">↗</span></Link>

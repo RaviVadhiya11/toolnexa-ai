@@ -5,6 +5,7 @@ import {tools} from '@/lib/tools';
 import {toolMetadata} from '@/lib/tool-seo';
 import {toolSeo} from '@/lib/tool-seo-data';
 import {ToolSearchGuide} from '@/components/tool-search-guide';
+import {CareerStudio} from '@/components/career-studio';
 import {BillMaker} from '@/components/bill-maker';
 import {ToolRunner} from '@/components/tool-runner';
 import {AdvancedToolRunner} from '@/components/advanced-tool-runner';
@@ -40,7 +41,7 @@ export default async function ToolPage({params}:{params:Promise<{slug:string}>})
  return <div className="tool-detail-page"><SeoJsonLd data={schema}/>
   <nav className="tool-breadcrumb" aria-label="Breadcrumb"><Link href="/tools">All Tools</Link><span>›</span><span>{tool.category}</span><span>›</span><strong>{tool.title}</strong></nav>
   <header className="tool-detail-hero"><div className="tool-detail-hero-icon">{tool.icon}</div><div className="tool-detail-hero-main"><span className="tool-detail-category">{tool.category} TOOL · FREE DAILY ALLOWANCE</span><h1>{toolSeo[slug].title}</h1><p>{toolSeo[slug].description}</p></div></header>
-  {slug==='invoice-generator'?<BillMaker/>:slug==='youtube-thumbnail-downloader'?<YouTubeThumbnailDownloader/>:tools.findIndex(t=>t.slug===slug)<20?<ToolRunner key={slug} tool={tool}/>:<AdvancedToolRunner key={slug} tool={tool}/>}
+  {slug==='resume-builder'?<CareerStudio/>:slug==='invoice-generator'?<BillMaker/>:slug==='youtube-thumbnail-downloader'?<YouTubeThumbnailDownloader/>:tools.findIndex(t=>t.slug===slug)<20?<ToolRunner key={slug} tool={tool}/>:<AdvancedToolRunner key={slug} tool={tool}/>}
   <section className="tool-detail-info">
    <h2>How to use this tool</h2>
    {slug==='invoice-generator'?<div className="tool-info-steps"><div><span>01</span><strong>Set up your business</strong><p>Add business, customer, logo and signature details.</p></div><div><span>02</span><strong>Build your bill</strong><p>Add items, discounts, tax and payments, then review the live preview.</p></div><div><span>03</span><strong>Export or print</strong><p>Use your existing subscription and daily allowance to save or print the A4 bill.</p></div></div>:slug==='youtube-thumbnail-downloader'?<div className="tool-info-steps">
