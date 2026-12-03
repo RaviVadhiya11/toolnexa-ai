@@ -6,7 +6,7 @@ export const CANONICAL_SITE_URL='https://toolnexaai.com' as const;
 export const LEGACY_SITE_HOST='toolnexa-ai.vercel.app' as const;
 
 const providerOrInternalPath=/^\/(?:api|auth|_next|\.well-known)(?:\/|$)/;
-const staticAssetPath=/\.(?:png|jpe?g|webp|gif|svg|ico|woff2?|css|js|map)$/i;
+const staticAssetPath=/\.(?:png|jpe?g|webp|gif|svg|ico|woff2?|css|mjs|js|map)$/i;
 
 /** Only browser-facing document requests move to the canonical domain.
  * Preserve old API/webhook endpoints and OAuth confirmation callbacks.

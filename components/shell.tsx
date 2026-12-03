@@ -5,7 +5,6 @@ import {SUPPORT_MAILTO} from '@/lib/contact';
 import {usePathname,useRouter} from 'next/navigation';
 import {FlagshipCommandPalette} from '@/components/flagship-command-palette';
 import {useEffect,useRef,useState} from 'react';
-import {FreePlanAds} from '@/components/free-plan-ads';
 import {OptionalAnalytics} from '@/components/optional-analytics';
 import {AccountStatus} from '@/components/account-status';
 import {DownloadAccessDialog} from '@/components/download-access-dialog';
@@ -62,11 +61,11 @@ export function Shell({children}:{children:React.ReactNode}){
       placeholder="Search PDF, Image, JSON…" aria-label="Find a utility tool by name"/>
      <button type="submit" aria-label="Search all utility tools"><Search size={19}/></button></div>
    </form>
-   <nav aria-label="Main pages">{nav.map(item=><Link key={item.href} className={'nav '+(path===item.href||item.href==='/tools'&&path.startsWith('/tools/')?'active':'')} href={item.href} aria-current={path===item.href||item.href==='/tools'&&path.startsWith('/tools/')?'page':undefined}>
+   <nav aria-label="Main pages">{nav.map(item=><Link key={item.href} className={'nav '+(path===item.href||item.href==='/tools'&&path.startsWith('/tools/')?'active':'')} href={item.href} prefetch={false} aria-current={path===item.href||item.href==='/tools'&&path.startsWith('/tools/')?'page':undefined}>
     <item.icon size={19}/><span>{item.label}</span>{item.href==='/tools'&&<small>{tools.length}</small>}
    </Link>)}</nav>
    <p className="premium-sidebar-label premium-sidebar-categories">TOOL CATEGORIES</p>
-   <nav aria-label="Tool categories">{groups.map(group=><Link className="nav premium-category-link" href={'/tools?category='+group.name} key={group.name}>
+   <nav aria-label="Tool categories">{groups.map(group=><Link className="nav premium-category-link" href={'/tools?category='+group.name} prefetch={false} key={group.name}>
     <group.icon size={18}/><span>{group.name} Tools</span><small>{tools.filter(tool=>tool.category===group.name).length}</small>
    </Link>)}</nav>
    <div className="flagship-drawer-shortcuts" aria-label="Popular creative workflows">
@@ -76,6 +75,7 @@ export function Shell({children}:{children:React.ReactNode}){
     <Link href="/studio/image-to-vector"><LayoutGrid size={18}/> Image to Vector</Link>
     <Link href="/studio/batch"><Crown size={18}/> Batch Pro+ ZIP</Link>
     <Link href="/studio/passport-social"><ImageIcon size={18}/> Passport &amp; Social Sizes</Link>
+    <Link href="/tools/resume-builder"><FileText size={18}/> AI Resume &amp; Career Studio</Link>
     <Link href="/studio/ai-voice"><FileText size={18}/> AI Voice &amp; Smart Notes</Link>
     <Link href="/studio/bill-maker"><FileText size={18}/> Bill &amp; Invoice Maker</Link>
     <Link href="/studio/zip-maker"><FileText size={18}/> Advanced ZIP Maker</Link>
@@ -83,7 +83,7 @@ export function Shell({children}:{children:React.ReactNode}){
    <div className="premium-sidebar-upgrade">
     <span className="premium-upgrade-icon"><Crown size={20}/></span>
     <strong>ToolNexa Pro</strong>
-    <p>HD vector and image downloads from Pro, plus higher batch limits. Plans from $3.99/month.</p>
+    <p>Eligible HD downloads, higher usage limits and advanced AI features. Premium $5.99/month.</p>
     <Link href="/pricing" className="premium-sidebar-cta">Explore plans <ArrowUpRight size={17}/></Link>
    </div>
   </aside>
@@ -114,14 +114,13 @@ export function Shell({children}:{children:React.ReactNode}){
     </div>
    </header>
    {children}
-   <FreePlanAds/>
    <footer className="premium-footer editorial-footer" aria-label="ToolNexa AI website footer">
     <div className="editorial-footer-main">
      <section className="editorial-footer-about" aria-labelledby="footer-about-title">
       <Link href="/" className="brand premium-brand editorial-footer-brand"><span className="brand-icon"><Sparkles size={23}/></span><span>ToolNexa <em>AI</em></span></Link>
       <h2 id="footer-about-title">ABOUT TOOLNEXA AI</h2>
       <p>All your everyday PDF, image, text, developer, business and creator tools in one smart workspace.</p>
-      <p className="editorial-footer-caption">60 practical utility tools and 12 specialist Creator Studio workspaces.</p>
+      <p className="editorial-footer-caption">60 practical utility tools and 14 specialist Creator Studio workspaces.</p>
       <Link href="/support" className="editorial-footer-contact"><span className="editorial-footer-contact-icon"><Briefcase size={17}/></span>Report a technical issue <ArrowUpRight size={17}/></Link>
      </section>
      <nav className="editorial-footer-column" aria-labelledby="footer-categories-title">

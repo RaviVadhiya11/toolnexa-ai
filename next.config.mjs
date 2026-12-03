@@ -10,6 +10,12 @@ const nextConfig={
     ];
     return [
       {source:'/:path*',headers:common},
+      // The recorder needs a user-granted microphone permission on its own page only.
+      {source:'/studio/ai-voice',headers:[{key:'Permissions-Policy',value:'camera=(), microphone=(self), geolocation=()'}]},
+      // Keep embedded reference editors and PDF library assets out of search.
+      {source:'/studio-zip-maker.html',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'}]},
+      {source:'/studio-passport-social-reference.html',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'}]},
+      {source:'/career-pdf/:path*',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'},{key:'Cache-Control',value:'public, max-age=3600, stale-while-revalidate=86400'}]},
       // Permit only the self-hosted, sandboxed reference Studio to appear in its parent workspace.
       {source:'/studio-zip-maker.html',headers:[
         {key:'X-Frame-Options',value:'SAMEORIGIN'},
