@@ -290,8 +290,8 @@ const entries:Record<string,[string,string,string,string]>={
     "age-calculator,timestamp-converter"
   ],
   "resume-builder": [
-    "AI Resume Builder & Career Studio – Create Resume PDF",
-    "Build a resume with 20 templates, PDF and Word text import, job keyword checks, AI career drafts, PDF download and paid Word export.",
+    "AI Resume Builder Online – Resume PDF & Career Studio",
+    "Create a resume with 20 template variants, PDF or DOCX text import, job keyword matching, AI career drafts, PDF download and paid Word export.",
     "Enter accurate experience and education, select a template and compare relevant job keywords. Review optional AI drafts for accuracy before applying. Download a text PDF or use the print dialog for other scripts. Paid members can export Word files and premium layouts.",
     "text-to-pdf,word-counter"
   ],
@@ -315,7 +315,7 @@ const entries:Record<string,[string,string,string,string]>={
   ],
   "ai-title-hashtag-generator": [
     "AI Title & Hashtag Generator for Social Media",
-    "Create title, caption and hashtag suggestions with optional Gemini AI or an offline suggestion mode.",
+    "Create titles, captions and hashtags with optional cloud AI using Gemini and configured fallback providers, or use offline suggestions.",
     "Choose the platform and topic, then edit suggestions for accuracy and relevance. AI availability depends on configured quotas; hashtags do not guarantee reach.",
     "youtube-thumbnail-downloader,seo-meta-generator,word-counter"
   ],
