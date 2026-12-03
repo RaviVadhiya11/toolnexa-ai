@@ -24,6 +24,7 @@ export default function Dashboard(){
  const [status,setStatus]=useState<'checking'|'ready'|'error'>('checking');
  const [signedIn,setSignedIn]=useState(false);
  const [dailyUsed,setDailyUsed]=useState(0);
+ const [textAi,setTextAi]=useState<{remaining:number;limit:number;enabled:boolean}|null>(null);
  const [voice,setVoice]=useState<{remainingRequests:number;remainingSeconds:number;enabled:boolean}|null>(null);
  useEffect(()=>{
   try{
@@ -52,6 +53,7 @@ export default function Dashboard(){
      else setDailyUsed(readUsage(quotaKey(owner)));
     }catch{setDailyUsed(readUsage(quotaKey(owner)))}
     try{const response=await fetch('/api/ai/voice',{cache:'no-store'});const v=await response.json();if(active)setVoice(response.ok?v:null)}catch{if(active)setVoice(null)}
+    try{const response=await fetch('/api/ai/usage',{cache:'no-store'});const v=await response.json();if(active)setTextAi(response.ok?v:null)}catch{if(active)setTextAi(null)}
     setStatus('ready');
    }catch{if(active){setStatus('error');setPlan(null);setBillingPeriod(null)}}
   };
@@ -77,6 +79,7 @@ export default function Dashboard(){
    <div><p className="eyebrow muted">TOOLNEXA AI WORKSPACE</p><h1>Your Dashboard</h1>
     <p className="muted mt-2">Your tools, membership and subscriptions in one place.</p></div>
   </header>
+  {textAi&&<div className="panel mt-4"><strong>Cloud Text AI: {textAi.remaining}/{textAi.limit} requests left today</strong><p className="muted">Shared across Career Studio and AI Title Generator · UTC reset · site and provider capacity apply.</p></div>}
   <section className="member-hero">
    <div className="member-hero-content">
     <p className="member-kicker">{paid?'ACTIVE PREMIUM MEMBERSHIP':'YOUR MEMBERSHIP'}</p>

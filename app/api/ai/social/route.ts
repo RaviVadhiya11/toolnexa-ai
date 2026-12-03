@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {serverSupabase} from '@/lib/supabase/server';
-import {adminDb} from '@/lib/admin';
+import {textAiPlan,reserveTextAi,providerHooks,TextAiQuotaError} from '@/lib/text-ai-usage';
 import {routeText,fallbackTextConfigs,AiUnavailable,type Provider} from '@/lib/ai-text-router';
 
 export const runtime='nodejs';
@@ -43,16 +43,9 @@ export async function POST(request:NextRequest){
   if(topic.length<3||topic.length>300||!platforms.has(platform))
    return reply({error:'Provide a 3–300 character topic and supported platform.'},400);
 
-  const db=adminDb();
-  if(!db)return reply({error:'AI usage protection is unavailable'},503);
-  // Atomic, server-only limits: 3 signed-in requests/day and max 30/day globally.
-  const {data:used,error:quotaError}=await db.rpc('reserve_social_ai_usage',{p_user_id:user.id});
-  if(quotaError){
-   if(quotaError.code==='P0001')
-    return reply({error:'Free Cloud AI usage allowance reached. Try tomorrow or use Offline Smart Mode.'},429);
-   return reply({error:'AI daily limit verification unavailable'},503);
-  }
-  if(typeof used!=='number'||used<1||used>3)return reply({error:'Unexpected AI usage state'},503);
+  const plan=await textAiPlan(user.id);
+  // Shared reserve_social_ai_usage_v2 preserves original counters.
+  const used=await reserveTextAi(user.id,plan.paid);
   const modelName=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite';
   if(!permittedModels.has(modelName))return reply({error:'Selected AI model is not approved for this tool'},503);
 
@@ -63,9 +56,10 @@ export async function POST(request:NextRequest){
    if(!data||!Array.isArray(data.titles)||!Array.isArray(data.hashtags)||!data.titles.length||!data.hashtags.length||typeof data.caption!=='string'||typeof data.description!=='string'||data.titles.some(x=>typeof x!=='string')||data.hashtags.some(x=>typeof x!=='string'))throw Error('Invalid AI response');
    return data as SocialDraft;
   };
-  const result=await routeText([{provider:'Gemini',model:modelName,url:'https://generativelanguage.googleapis.com/v1beta/models/'+modelName+':generateContent',headers:{'x-goog-api-key':process.env.GEMINI_API_KEY},body:{systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.75,maxOutputTokens:1200,responseMimeType:'application/json'}}},...fallbackTextConfigs(system,prompt)],validate);
-  return reply({text:renderDraft(result.value,result.provider),model:result.model,provider:result.provider,used,limit:3});
+  const result=await routeText([{provider:'Gemini',model:modelName,url:'https://generativelanguage.googleapis.com/v1beta/models/'+modelName+':generateContent',headers:{'x-goog-api-key':process.env.GEMINI_API_KEY},body:{systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.75,maxOutputTokens:1200,responseMimeType:'application/json'}}},...fallbackTextConfigs(system,prompt)],validate,fetch,providerHooks());
+  return reply({text:renderDraft(result.value,result.provider),model:result.model,provider:result.provider,used,limit:plan.limit});
  }catch(error){
+  if(error instanceof TextAiQuotaError)return reply({error:error.message},error.status);
   if(error instanceof AiUnavailable)return reply({error:error.status===429?'AI provider capacity reached. Try later or use Offline Smart Mode.':'Cloud AI could not generate a result. Try Offline Smart Mode.',},error.status);
   if(error instanceof Error&&error.name==='AbortError')
    return reply({error:'Gemini took too long. Try again or use Offline Smart Mode.'},504);

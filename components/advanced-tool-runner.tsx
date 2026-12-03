@@ -56,7 +56,7 @@ const HELP:Record<string,string>={
  'quotation-maker':'Each line must be: Description | Quantity | Unit Price. The PDF uses INR currency; provide tax percentage separately.',
  'resume-builder':'One line per section, e.g. Email: ..., Skills: ..., Experience: ... . Keep it concise for one A4 page.',
  'youtube-thumbnail-downloader':'Uses only public YouTube video thumbnail images; maximum available resolution varies by video. Download only when permitted.',
- 'ai-title-hashtag-generator':'Cloud AI requires sign-in and a configured API key. Free preview: up to 3 AI generations per signed-in account per UTC day, subject to a 30/day site-wide cap. Offline Smart Mode works without AI or Google requests.',
+ 'ai-title-hashtag-generator':'Cloud AI requires sign-in and a configured API key. Up to 3 Free or 30 verified paid AI generations per account per UTC day, shared with Career Studio; site and provider capacity limits apply. Offline Smart Mode works without AI or Google requests.',
  'jwt-decoder':'Decodes JWT segments without verifying cryptographic signatures. Never paste real bearer tokens from production accounts.',
  'regex-tester':'Use short patterns and small test text. Complex regexes may freeze a browser; avoid untrusted catastrophic patterns.',
  'json-to-csv':'Paste a JSON array of objects (max 5,000). Nested object keys become dot-separated columns. Exported CSV protects text cells from spreadsheet formula injection.',
