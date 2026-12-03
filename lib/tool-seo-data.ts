@@ -291,8 +291,8 @@ const entries:Record<string,[string,string,string,string]>={
   ],
   "resume-builder": [
     "AI Resume Builder & Career Studio – Create Resume PDF",
-    "Build a professional resume with live preview, three templates, job keyword matching, AI career drafts and PDF print or paid Word export.",
-    "Enter accurate experience and education, select a template and compare relevant job keywords. Review optional AI drafts for accuracy before applying. Save PDF through the print dialog or export a paid Word file.",
+    "Build a resume with 20 templates, PDF and Word text import, job keyword checks, AI career drafts, PDF download and paid Word export.",
+    "Enter accurate experience and education, select a template and compare relevant job keywords. Review optional AI drafts for accuracy before applying. Download a text PDF or use the print dialog for other scripts. Paid members can export Word files and premium layouts.",
     "text-to-pdf,word-counter"
   ],
   "text-compare": [
