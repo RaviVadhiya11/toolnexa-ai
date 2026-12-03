@@ -6,10 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "prebuild": "node scripts/verify-tool-coverage.mjs && node --test tests/*.test.mjs && node scripts/paypal-live-audit.mjs",
+    "prebuild": "node scripts/prepare-career-pdf.mjs && node scripts/verify-tool-coverage.mjs && node --test tests/*.test.mjs && node scripts/paypal-live-audit.mjs",
     "check:tools": "node scripts/verify-tool-coverage.mjs",
     "test:tools": "node --test tests/tool-operations.test.mjs",
-    "test:billing": "node --test tests/billing-safety.test.mjs"
+    "test:billing": "node --test tests/billing-safety.test.mjs",
+    "predev": "node scripts/prepare-career-pdf.mjs"
   },
   "dependencies": {
     "next": "^15.5.0",
@@ -31,7 +32,8 @@
     "svg2pdf.js": "^2.8.1",
     "onnxruntime-web": "1.23.0",
     "upscaler": "1.0.0",
-    "@tensorflow/tfjs": "4.11.0"
+    "@tensorflow/tfjs": "4.11.0",
+    "pdfjs-dist": "5.4.624"
   },
   "devDependencies": {
     "typescript": "^5.7.3",
