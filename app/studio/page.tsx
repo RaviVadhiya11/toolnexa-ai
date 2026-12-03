@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type {Metadata} from 'next';
-export const metadata:Metadata={title:'Online Image, Vector, ZIP & Invoice Studio Tools',description:'Explore 14 ToolNexa AI Creator Studio workspaces for image enhancement, vector conversion, background removal, ZIP Maker, invoices and passport photo sizes.',alternates:{canonical:'/studio'}};
+export const metadata:Metadata={title:'Online AI Resume, Voice, Image, Vector & Invoice Studios',description:'Explore 14 workspaces for resumes, AI voice notes, image enhancement, vector conversion, background removal, ZIP archives, invoices and passport photos.',alternates:{canonical:'/studio'}};
 const items=[
  {href:'/studio/career',icon:'📄',title:'AI Resume & Career Studio',desc:'Create resumes, compare job keywords and generate career drafts with live preview and PDF or Word export.',tag:'NEW · Career'},
  {href:'/studio/ai-voice',icon:'🎙️',title:'AI Voice & Smart Notes Studio',desc:'Record audio, transcribe speech and create summaries, translations, action items and editable notes.',tag:'NEW · Voice AI'},
