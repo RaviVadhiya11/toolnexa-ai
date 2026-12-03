@@ -15,7 +15,8 @@ export async function POST(request:NextRequest){
   if(process.env.GEMINI_AI_ENABLED!=='true'||!process.env.GEMINI_API_KEY)return reply({error:'Cloud AI unavailable'},503);
   if(Number(request.headers.get('content-length')||0)>35000)return reply({error:'Input too large'},413);
   const raw=await request.text();if(raw.length>35000)return reply({error:'Input too large'},413);
-  let b;try{b=JSON.parse(raw)}catch{return reply({error:'Invalid JSON'},400)}
+  let b: {consent?:unknown;mode?:unknown;text?:unknown;job?:unknown;language?:unknown}|null;
+  try{const parsed:unknown=JSON.parse(raw);b=parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed as NonNullable<typeof b>:null}catch{return reply({error:'Invalid JSON'},400)}
   if(!b||b.consent!==true||!isCareerMode(b.mode)||typeof b.text!=='string'||b.text.trim().length<20||b.text.length>10000||typeof b.job!=='string'||b.job.length>6000||typeof b.language!=='string'||b.language.length>40)return reply({error:'Enter valid career text and consent to cloud processing.'},400);
   const mode=b.mode;
   const auth=await serverSupabase();if(!auth)return reply({error:'Account service unavailable'},503);
