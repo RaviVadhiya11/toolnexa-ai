@@ -18,15 +18,14 @@ test('Neon Glass 3D is a truly site-wide shared stylesheet, not a separate demo'
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
  assert.match(css,/html\.light/);
 });
-test('Aurora Dock opens the four featured workspaces and retains existing home utilities',()=>{
+test('Utility Hub includes the featured workspaces and retains existing home utilities',()=>{
  const home=read('app/page.tsx');
  const tools=read('lib/tools.ts');
- const dock=home.slice(home.indexOf('const dockTools='),home.indexOf('const pricing='));
  for(const slug of ['ai-voice','enhance','career','bill-maker']){
-  assert.ok(dock.includes("href:'/studio/"+slug+"'"));
+  assert.ok(home.includes("href:'/studio/"+slug+"'"));
   assert.ok(read('app/studio/'+slug+'/page.tsx').length);
  }
- assert.match(home,/Your AI Productivity Dock/);
+ assert.match(home,/<UtilityHub studios=/);
  assert.match(home,/FlagshipHomeExperience mode="compare"/);
  assert.match(home,/FlagshipHomeExperience mode="upload"/);
 

@@ -19,7 +19,7 @@ export function Shell({children}:{children:React.ReactNode}){
  const [drawerSearch,setDrawerSearch]=useState('');
  const drawerClose=useRef<HTMLButtonElement|null>(null);
  useEffect(()=>{
-  const useDark=localStorage.getItem('toolnexa-theme')!=='light';
+  const useDark=(localStorage.getItem('toolnexa-theme') ?? (window.matchMedia('(max-width: 700px)').matches?'dark':'light'))==='dark';
   setDark(useDark);
   document.documentElement.classList.toggle('dark',useDark);
   document.documentElement.classList.toggle('light',!useDark);
@@ -98,7 +98,7 @@ export function Shell({children}:{children:React.ReactNode}){
      <Link className="flagship-proplus-badge" href="/pricing" title="See available subscription plans">PRO+</Link>
     </div>
     <nav className="flagship-nav-links" aria-label="Main product navigation">
-     {[{href:'/',name:'Home'},{href:'/studio',name:'AI Studio'},{href:'/tools',name:'60+ Tools'},{href:'/pricing',name:'Pricing'}].map(item=>
+     {(path==='/'?['AI Tools','Image','PDF','Calculators'].map(name=>({href:'#hub-'+encodeURIComponent(name),name})):[{href:'/',name:'Home'},{href:'/studio',name:'AI Studio'},{href:'/tools',name:'60+ Tools'},{href:'/pricing',name:'Pricing'}]).map(item=>
       <Link href={item.href} key={item.href} className={path===item.href||(item.href==='/tools'&&path.startsWith('/tools/'))?'active':''}
         aria-current={path===item.href?'page':undefined}>{item.name}</Link>)}
     </nav>
