@@ -5,7 +5,7 @@ const read=(p)=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('flagship homepage reproduces reference sections using real routes and pricing data',()=>{
  const home=read('app/page.tsx');
- for(const section of ['aurora-dock','FlagshipHomeExperience mode="upload"','FlagshipHomeExperience mode="compare"',
+ for(const section of ['UtilityHub','FlagshipHomeExperience mode="upload"','FlagshipHomeExperience mode="compare"',
   'flagship-studio-bento','flagship-utilities','flagship-compare-table-wrap','flagship-plan-grid',
   'ToolList compact','publicPremiumPrices.monthly',
   'studioItems.map','pricing.map'])
