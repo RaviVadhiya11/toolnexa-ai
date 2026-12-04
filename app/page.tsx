@@ -7,7 +7,6 @@ import {ToolList} from '@/components/tool-list';
 import {FlagshipHomeExperience} from '@/components/flagship-home-experience';
 import {UtilityHub} from '@/components/utility-hub';
 import './utility-hub.css';
-import './cutout-home.css';
 import {publicPremiumPrices} from '@/lib/subscription-pricing';
 import {ArrowRight,Sparkles,ShieldCheck,Mic,ReceiptText,Contact,Layers3,FileText,Image as ImageIcon,Code2,Check,ChevronRight,Crown,PenTool,Scissors,WandSparkles,Workflow,Palette,SlidersHorizontal,ScanText,FileArchive} from 'lucide-react';
 
@@ -32,16 +31,9 @@ const pricing=[
  {name:'Premium',price:publicPremiumPrices.monthly,detail:'1,500 shared tool runs per day',features:['Up to 8K eligible export','Premium Studio tools','Ad-free when ads are enabled'],href:'/pricing?plan=Premium'}
 ] as const;
 export default function Home(){return <div className="premium-home flagship-home">
- <section className="cutout-home" aria-labelledby="cutout-heading">
-  <header><h1 id="cutout-heading">Image background remover</h1><p>Isolate your subject and create a transparent cutout in ToolNexa Studio.</p></header>
-  <div className="cutout-layout">
-   <figure className="cutout-example" aria-label="Illustrated example of a product with its background removed"><div className="cutout-checks"/><div className="cutout-bottle"><span>NEROLI</span></div><figcaption><span>Original</span><span>Cutout example</span></figcaption></figure>
-   <FlagshipHomeExperience mode="upload" destination="background"/>
-  </div>
- </section>
  <UtilityHub studios={studioItems.map(({href,title,desc})=>({href,title,description:desc}))}/>
  <div className="hub-actions"><Link href="/tools">Explore all tools <ArrowRight size={16}/></Link>
-  <Link href="/studio">Open AI Studio</Link></div>
+  <Link href="/studio">Open AI Studio</Link><FlagshipHomeExperience mode="upload"/></div>
  <nav className="flagship-classic-shortcuts" aria-label="Quick access to the original tool categories and editors">
   <span>QUICK ACCESS</span>
   <Link href="/studio/bill-maker"><FileText size={16}/> Bill &amp; Invoice Maker</Link>

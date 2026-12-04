@@ -1,7 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import type {PointerEvent as ReactPointerEvent} from 'react';
-import {takeStudioUpload} from '@/lib/studio-hero-transfer';
 import Link from 'next/link';
 import {reserveStudioUsage,StudioQuotaNotice} from '@/components/studio-quota';
 import {StudioUpscalePanel} from '@/components/studio-upscale-panel';
@@ -182,9 +181,6 @@ export function StudioImageSuite({mode}:{mode:Mode}){
   canvas.width=source.width;canvas.height=source.height;
   canvas.getContext('2d')?.drawImage(source,0,0);
  },[fileName,mode,dims,resultUrl]);
- useEffect(()=>{
-  if(mode==='background'){const incoming=takeStudioUpload();if(incoming)void upload(incoming)}
- },[mode]);
  async function upload(file?:File){
   if(!file)return;
   setWorking(true);setStatus('Opening image…');
