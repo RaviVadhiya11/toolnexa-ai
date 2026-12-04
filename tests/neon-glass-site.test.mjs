@@ -18,19 +18,18 @@ test('Neon Glass 3D is a truly site-wide shared stylesheet, not a separate demo'
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
  assert.match(css,/html\.light/);
 });
-test('Neon 3D home art links to working routes without inventing external product claims',()=>{
- const art=read('components/neon-glass-hero-art.tsx');
+test('Aurora Dock opens the four featured workspaces and retains existing home utilities',()=>{
  const home=read('app/page.tsx');
  const tools=read('lib/tools.ts');
- for(const route of ['/studio/enhance','/studio/zip-maker','/studio/passport-social','/studio'])
-  assert.ok(art.includes(route),'Missing tool route '+route);
- assert.match(art,/ng-device-grid/);
- assert.match(art,/ng-float-cube/);
- assert.match(art,/ng-hero-orbit/);
- assert.match(home,/NeonGlassHeroArt/);
+ const dock=home.slice(home.indexOf('const dockTools='),home.indexOf('const pricing='));
+ for(const slug of ['ai-voice','enhance','career','bill-maker']){
+  assert.ok(dock.includes("href:'/studio/"+slug+"'"));
+  assert.ok(read('app/studio/'+slug+'/page.tsx').length);
+ }
+ assert.match(home,/Your AI Productivity Dock/);
  assert.match(home,/FlagshipHomeExperience mode="compare"/);
  assert.match(home,/FlagshipHomeExperience mode="upload"/);
- assert.match(home,/60\+ AI &amp; Utility Tools/);
+
  assert.ok(home.includes("href:'/studio/zip-maker'"));
  assert.equal([...tools.matchAll(/\bslug:\s*["']([a-z0-9-]+)["']/g)].length,60);
  assert.doesNotMatch(home,/100K\+|10M\+|99\.9%/);
