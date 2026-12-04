@@ -1,3 +1,4 @@
+import {activeRewardUntil} from '@/lib/referral';
 import {NextRequest,NextResponse} from 'next/server';
 import {serverSupabase} from '@/lib/supabase/server';
 import {adminDb} from '@/lib/admin';
@@ -36,7 +37,7 @@ export async function POST(request:NextRequest){
  if(!user)return NextResponse.json({error:'Sign in required'},{status:401,headers:noStore});
  const db=adminDb();
  if(!db)return NextResponse.json({error:'Service unavailable'},{status:503,headers:noStore});
- const access=await resolveTier(db,user.id);
+ const access=activeRewardUntil(user)?{tier:'Max' as const}:await resolveTier(db,user.id);
  if('error' in access)return NextResponse.json({error:access.error},{status:access.code,headers:noStore});
  let payload:unknown;
  try{payload=await request.json()}catch{return NextResponse.json({error:'Invalid JSON'},{status:400,headers:noStore})}

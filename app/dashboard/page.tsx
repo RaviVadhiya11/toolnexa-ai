@@ -18,6 +18,9 @@ const validToolSlugs=new Set(tools.map(tool=>tool.slug));
 function labelSlug(slug:string){return slug.replaceAll('-',' ')}
 
 export default function Dashboard(){
+ const [invite,setInvite]=useState('');
+ const [reward,setReward]=useState<string|null>(null);
+ const [copied,setCopied]=useState(false);
  const [recent,setRecent]=useState<string[]>([]);
  const [plan,setPlan]=useState<Plan|null>(null);
  const [billingPeriod,setBillingPeriod]=useState<BillingPeriod|null>(null);
@@ -41,6 +44,8 @@ export default function Dashboard(){
     const data=await response.json();
     if(!active)return;
     if(!response.ok||!['Free','Starter','Pro','Premium','Max'].includes(data.plan))throw Error('Status unavailable');
+    setInvite(data.userId?new URL('/signup?ref='+encodeURIComponent(data.userId),location.origin).href:'');
+    setReward(data.referralUntil??null);
     setPlan(data.plan as Plan);
     setBillingPeriod(data.billingPeriod==='monthly'||data.billingPeriod==='yearly'?data.billingPeriod:null);
     setSignedIn(data.authenticated===true);
@@ -79,12 +84,18 @@ export default function Dashboard(){
    <div><p className="eyebrow muted">TOOLNEXA AI WORKSPACE</p><h1>Your Dashboard</h1>
     <p className="muted mt-2">Your tools, membership and subscriptions in one place.</p></div>
   </header>
+  {status==='ready'&&signedIn&&invite&&<section className="panel mt-4">
+   <h2 className="text-xl font-bold">Invite a friend</h2>
+   <p className="muted mt-2">Earn a one-time 15-day pass to all premium tools when a new friend signs up by email through your link and verifies their address. The free pass includes ads.</p>
+   <input aria-label="Your invitation link" className="field" readOnly value={invite} onFocus={e=>e.target.select()}/>
+   <button className="button mt-3" onClick={async()=>{try{await navigator.clipboard.writeText(invite);setCopied(true)}catch{document.querySelector<HTMLInputElement>('[aria-label="Your invitation link"]')?.select()}}}>{copied?'Link copied':'Copy invite link'}</button>
+  </section>}
   {textAi&&<div className="panel mt-4"><strong>Cloud Text AI: {textAi.remaining}/{textAi.limit} requests left today</strong><p className="muted">Shared across Career Studio and AI Title Generator · UTC reset · site and provider capacity apply.</p></div>}
   <section className="member-hero">
    <div className="member-hero-content">
     <p className="member-kicker">{paid?'ACTIVE PREMIUM MEMBERSHIP':'YOUR MEMBERSHIP'}</p>
     <h2>{paid?`${plan} workspace`:status==='ready'?'Explore more with ToolNexa AI':'Your workspace'}</h2>
-    <p>{paid
+    <p>{reward?`Your referral pass is active through ${new Date(reward).toLocaleString()}.`:paid
      ?`Your ${plan} subscription is verified with PayPal. Use the Batch Text Analyzer with up to ${benefits?.batch} texts per request.`
      :status==='error'?'We could not confirm your plan right now. Premium access is never assumed when verification is unavailable.'
      :status==='checking'?'Checking membership with the server…'

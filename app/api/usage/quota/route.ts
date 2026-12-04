@@ -1,3 +1,4 @@
+import {activeRewardUntil} from '@/lib/referral';
 import {NextRequest,NextResponse} from 'next/server';
 import {randomUUID} from 'node:crypto';
 import {serverSupabase} from '@/lib/supabase/server';
@@ -16,6 +17,7 @@ async function member(){
  if(!auth)return {error:'Account verification is not configured',status:503} as const;
  const {data:{user},error}=await auth.auth.getUser();
  if(error||!user)return {user:null,plan:'Free' as UsagePlan} as const;
+ if(activeRewardUntil(user))return {user,plan:'Max' as UsagePlan} as const;
  const db=adminDb();
  if(!db)return {error:'Membership database unavailable',status:503} as const;
  const {data,error:lookupError}=await db.from('paypal_subscriptions')

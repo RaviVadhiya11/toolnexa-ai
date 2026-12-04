@@ -1,3 +1,4 @@
+import {activeRewardUntil} from '@/lib/referral';
 import {NextResponse} from 'next/server';
 import {serverSupabase} from '@/lib/supabase/server';
 import {adminDb} from '@/lib/admin';
@@ -9,6 +10,8 @@ export async function GET(){
   const auth=await serverSupabase();
   const {data:{user},error:authError}=auth?await auth.auth.getUser():{data:{user:null},error:null};
   if(authError||!user)return NextResponse.json({plan:'Free',authenticated:false,userId:null},{headers});
+  const referralUntil=activeRewardUntil(user);
+  if(referralUntil)return NextResponse.json({plan:'Max',referralUntil,billingPeriod:null,authenticated:true,userId:user.id},{headers});
   const db=adminDb();
   if(!db)return NextResponse.json({error:'Membership database unavailable'},{status:503,headers});
   const {data,error}=await db.from('paypal_subscriptions').select('subscription_id,plan_id')
