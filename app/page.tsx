@@ -5,9 +5,9 @@ export const metadata:Metadata={alternates:{canonical:'/'},description:'Online P
 import {Suspense} from 'react';
 import {ToolList} from '@/components/tool-list';
 import {FlagshipHomeExperience} from '@/components/flagship-home-experience';
-import {NeonGlassHeroArt} from '@/components/neon-glass-hero-art';
+import './aurora-dock.css';
 import {publicPremiumPrices} from '@/lib/subscription-pricing';
-import {ArrowRight,Sparkles,ShieldCheck,Zap,Layers3,FileText,Image as ImageIcon,Code2,Check,ChevronRight,Crown,Lock,PenTool,Scissors,WandSparkles,Workflow,Palette,SlidersHorizontal,ScanText,FileArchive} from 'lucide-react';
+import {ArrowRight,Sparkles,ShieldCheck,Mic,ReceiptText,Contact,Layers3,FileText,Image as ImageIcon,Code2,Check,ChevronRight,Crown,PenTool,Scissors,WandSparkles,Workflow,Palette,SlidersHorizontal,ScanText,FileArchive} from 'lucide-react';
 
 const studioItems=[
  {href:'/studio/career',title:'AI Resume & Career Studio',desc:'Build a professional resume, match job keywords and draft career applications',tag:'NEW · Career',icon:FileText},
@@ -25,26 +25,28 @@ const studioItems=[
  {href:'/studio/passport-social',title:'AI Passport & Social Size Studio',desc:'Passport/ID and social presets, local cutout, real print sheets and Pro photo exports',tag:'Pro Print',icon:ImageIcon},
  {href:'/studio/zip-maker',title:'Advanced ZIP Maker Studio',desc:'Build ZIP archives with local compression, folder support and plan-based limits up to 1 GB',tag:'ZIP · 1 GB Max',icon:FileArchive}
 ] as const;
+const dockTools=[
+ {name:'Voice Studio',href:'/studio/ai-voice',Icon:Mic,color:'voice'},
+ {name:'Image Upscaler',href:'/studio/enhance',Icon:ImageIcon,color:'image'},
+ {name:'AI Resume',href:'/studio/career',Icon:Contact,color:'resume'},
+ {name:'Invoice Maker',href:'/studio/bill-maker',Icon:ReceiptText,color:'invoice'}
+] as const;
 const pricing=[
  {name:'Free',price:'0',detail:'3 shared tool runs per day',features:['All 60 utilities','Studio previews','Standard eligible downloads'],href:'/tools'},
  {name:'Premium',price:publicPremiumPrices.monthly,detail:'1,500 shared tool runs per day',features:['Up to 8K eligible export','Premium Studio tools','Ad-free when ads are enabled'],href:'/pricing?plan=Premium'}
 ] as const;
 export default function Home(){return <div className="premium-home flagship-home">
- <section className="flagship-hero premium-home-hero">
-  <div className="flagship-hero-copy">
-   <span className="flagship-hero-eyebrow"><span/> <Crown size={15}/> ALL-IN-ONE TOOLS · NEON GLASS 3D</span>
-   <h1>60+ AI &amp; Utility Tools <span>for Creators, Students &amp; Professionals.</span></h1>
-   <p>Edit, convert, compress and create with 60 practical utility tools and 14 Creator Studio workspaces—all in one responsive platform.</p>
-   <div className="flagship-hero-actions">
-    <Link className="button" href="/tools"><Layers3 size={18}/> Explore All Tools <ArrowRight size={16}/></Link>
-    <Link className="button outline" href="/studio"><Sparkles size={17}/> Open AI Studio</Link>
-   </div>
-   <FlagshipHomeExperience mode="upload"/>
-   <div className="flagship-hero-points"><span><ShieldCheck size={16}/> Browser-first processing</span>
-    <span><Zap size={16}/> Real working editors</span><span><Lock size={16}/> Secure paid downloads</span></div>
-  </div>
-  <NeonGlassHeroArt/>
+ <section className="aurora-dock" aria-labelledby="aurora-title">
+  <header><h1 id="aurora-title">Your AI Productivity Dock</h1>
+   <p>Four powerful tools for everyday work.</p></header>
+  <nav className="aurora-launchers" aria-label="Featured tools">
+   {dockTools.map(({name,href,Icon,color})=><Link key={href} href={href} className={'aurora-app '+color}>
+    <span className="aurora-icon"><Icon aria-hidden="true" strokeWidth={2.2}/></span><strong>{name}</strong>
+   </Link>)}
+  </nav>
  </section>
+ <div className="aurora-actions"><Link href="/tools">Explore all tools <ArrowRight size={16}/></Link>
+  <Link href="/studio">Open AI Studio</Link><FlagshipHomeExperience mode="upload"/></div>
  <nav className="flagship-classic-shortcuts" aria-label="Quick access to the original tool categories and editors">
   <span>QUICK ACCESS</span>
   <Link href="/studio/bill-maker"><FileText size={16}/> Bill &amp; Invoice Maker</Link>
