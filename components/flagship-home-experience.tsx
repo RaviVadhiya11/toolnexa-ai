@@ -6,7 +6,7 @@ import {studioSampleFile} from '@/lib/studio-sample-scenes';
 import {prepareStudioUpload} from '@/lib/studio-hero-transfer';
 
 const accepted=['image/jpeg','image/png','image/webp'];
-export function FlagshipHomeExperience({mode='both'}:{mode?:'upload'|'compare'|'both'}){
+export function FlagshipHomeExperience({mode='both',destination='enhance'}:{mode?:'upload'|'compare'|'both';destination?:'enhance'|'background'}){
  const router=useRouter();
  const fileRef=useRef<HTMLInputElement|null>(null);
  const [preview,setPreview]=useState('');
@@ -29,14 +29,22 @@ export function FlagshipHomeExperience({mode='both'}:{mode?:'upload'|'compare'|'
   if(file.size>10*1024*1024){setError('Maximum 10 MB per image.');return}
   prepareStudioUpload(file);
   setError('');
-  router.push('/studio/enhance');
+  if(destination==='background')router.push('/studio/background-remove');
+  else router.push('/studio/enhance');
  }
  function drop(e:DragEvent<HTMLDivElement>){
   e.preventDefault();setDrag(false);open(e.dataTransfer.files[0]);
  }
  function choose(e:ChangeEvent<HTMLInputElement>){open(e.currentTarget.files?.[0]);e.currentTarget.value=''}
  return <div className={"flagship-hero-experience flagship-hero-"+mode}>
-  {mode!=='compare'&&<div className={'flagship-hero-upload '+(drag?'is-dragging':'')}
+  {destination==='background'&&<div className="cutout-uploader" onDragOver={e=>e.preventDefault()} onDrop={drop} onPaste={e=>{const item=Array.from(e.clipboardData.items).find(i=>i.type.startsWith('image/'));if(item){e.preventDefault();open(item.getAsFile()??undefined)}}}>
+   <UploadCloud size={38} aria-hidden="true"/>
+   <input ref={fileRef} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={choose}/>
+   <button type="button" onClick={()=>fileRef.current?.click()}>Choose an image</button>
+   <p>Drop or paste a photo here</p><small>JPG, PNG or WebP · Up to 10 MB</small>
+   <button type="button" className="cutout-sample" onClick={async()=>{try{open(await studioSampleFile('product'))}catch{setError('Could not load the sample. Choose an image to continue.')}}}>Try a sample image</button>
+  </div>}
+  {destination!=='background'&&mode!=='compare'&&<div className={'flagship-hero-upload '+(drag?'is-dragging':'')}
    onDrop={drop} onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={e=>{e.preventDefault();setDrag(false)}}>
    <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={choose} aria-label="Upload an image to Studio"/>
    <span className="flagship-upload-icon"><UploadCloud size={26}/></span>
