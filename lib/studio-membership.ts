@@ -1,4 +1,3 @@
-import {activeRewardUntil} from '@/lib/referral';
 import {serverSupabase} from '@/lib/supabase/server';
 import {adminDb} from '@/lib/admin';
 import {configuredPayPalPlanIds,paypalSubscription,tierForPayPalPlan,type PaidTier} from '@/lib/paypal';
@@ -12,7 +11,6 @@ export async function verifyStudioMember():Promise<VerifiedMember|MemberError>{
  if(!auth)return {error:'Account verification unavailable',status:503};
  const {data:{user},error}=await auth.auth.getUser();
  if(error||!user)return {error:'Sign in to download high-resolution files',status:401};
- if(activeRewardUntil(user))return {userId:user.id,plan:'Max'};
  const db=adminDb();
  if(!db)return {error:'Membership verification unavailable',status:503};
  const {data:rows,error:lookupError}=await db.from('paypal_subscriptions')
