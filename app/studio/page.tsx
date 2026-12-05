@@ -21,10 +21,10 @@ export default function StudioHome(){return <main className="studio-home suite-h
  <span className="studio-eyebrow">NEON GLASS 3D · TOOLNEXA CREATOR STUDIO</span>
  <h1>Creative AI, Image, Vector, ZIP &amp; Billing Suite <span className="suite-count">14 Workspaces</span></h1>
  <p>Create professional invoices and SVG vector paths from your own images, clean photographs, edit designs and export professional files. Free users share 3 daily runs. Starter adds 2× upscale, Pro adds 4×/4K, and Premium/Max add up to 8K, and all paid tiers can create ZIP archives based on their plan limits.</p>
- <div className="suite-home-grid">{items.map(item=><Link href={item.href} key={item.href} className="suite-tile">
+ <div className="suite-home-grid">{items.map(item=><a href={item.href} key={item.href} className="suite-tile">
   <div className="suite-tile-art"><span>{item.icon}</span><small>{item.tag}</small></div>
   <strong>{item.title}</strong><p>{item.desc}</p><b>Open Tool →</b>
- </Link>)}</div>
+ </a>)}</div>
  <section className="studio-panel suite-suite-note">
   <h2>Real output, clear format support</h2>
   <p>SVG, vector PDF, EPS and outline DXF export use vector geometry. EPS/DXF convert curves to polylines for compatibility. Native Adobe Illustrator .AI, CorelDRAW .CDR, WMF and EMF require independent converters and are not available yet.</p>

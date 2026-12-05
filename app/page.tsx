@@ -66,12 +66,12 @@ export default function Home(){return <div className="premium-home flagship-home
     <p>Open a real editor, not a simulated demo screen. See original and processed results in the same stage.</p></div>
    <Link href="/studio">All Studio tools <ArrowRight size={16}/></Link></div>
   <div className="flagship-studio-bento">
-   {studioItems.map((item,i)=><Link key={item.href} href={item.href}
+   {studioItems.map((item,i)=><a key={item.href} href={item.href}
      className={'flagship-bento-card '+(i<2?'featured':'')}>
     <div className="flagship-bento-top"><span className="flagship-bento-icon"><item.icon size={i<2?29:23}/></span>
      <span className={'flagship-bento-tag '+(i===0?'gold':'')}>{item.tag}</span></div>
     <div><h3>{item.title}</h3><p>{item.desc}</p><span className="flagship-bento-link">Open workspace <ArrowRight size={15}/></span></div>
-   </Link>)}
+   </a>)}
   </div>
  </section>
  <section className="flagship-section flagship-utils-section">

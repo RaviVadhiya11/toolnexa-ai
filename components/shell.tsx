@@ -19,7 +19,9 @@ export function Shell({children}:{children:React.ReactNode}){
  const [drawerSearch,setDrawerSearch]=useState('');
  const drawerClose=useRef<HTMLButtonElement|null>(null);
  useEffect(()=>{
-  const useDark=(localStorage.getItem('toolnexa-theme') ?? (window.matchMedia('(max-width: 700px)').matches?'dark':'light'))==='dark';
+  let saved:string|null=null;
+  try{saved=localStorage.getItem('toolnexa-theme')}catch{/* Storage restrictions must not break navigation. */}
+  const useDark=(saved ?? (window.matchMedia('(max-width: 700px)').matches?'dark':'light'))==='dark';
   setDark(useDark);
   document.documentElement.classList.toggle('dark',useDark);
   document.documentElement.classList.toggle('light',!useDark);
@@ -36,7 +38,7 @@ export function Shell({children}:{children:React.ReactNode}){
   return()=>{
    window.removeEventListener('keydown',dismiss);
    document.body.style.overflow=originalOverflow;
-   previous?.focus();
+   previous?.focus({preventScroll:true});
   };
  },[menuOpen]);
  function findTools(event:React.FormEvent<HTMLFormElement>){
@@ -44,11 +46,12 @@ export function Shell({children}:{children:React.ReactNode}){
   router.push('/tools?q='+encodeURIComponent(drawerSearch.trim()));
   setMenuOpen(false);
  }
- function toggle(){const value=!dark;setDark(value);document.documentElement.classList.toggle('dark',value);document.documentElement.classList.toggle('light',!value);localStorage.setItem('toolnexa-theme',value?'dark':'light')}
+ function toggle(){const value=!dark;setDark(value);document.documentElement.classList.toggle('dark',value);document.documentElement.classList.toggle('light',!value);try{localStorage.setItem('toolnexa-theme',value?'dark':'light')}catch{}}
  return <div className={"shell premium-shell "+(menuOpen?"has-open-drawer":"")}>
   <a className="site-skip-link" href="#main-content">Skip to main content</a>
   <aside id="flagship-workspace-drawer" className={'sidebar premium-sidebar flagship-workspace-drawer '+(menuOpen?'sidebar-open':'')}
-   aria-label="Classic workspace navigation and tool categories" aria-hidden={!menuOpen}>
+   aria-label="Classic workspace navigation and tool categories" aria-hidden={!menuOpen}
+   onClick={event=>{if(event.target instanceof Element&&event.target.closest('a[href]'))setMenuOpen(false)}}>
    <div className="premium-sidebar-head">
     <Link href="/" className="brand premium-brand"><span className="brand-icon"><Sparkles size={22}/></span><span>ToolNexa <em>AI</em></span></Link>
     <button ref={drawerClose} type="button" className="mobile-sidebar-close" aria-label="Close workspace menu" onClick={()=>setMenuOpen(false)}><X size={20}/></button>
@@ -99,7 +102,7 @@ export function Shell({children}:{children:React.ReactNode}){
     </div>
     <nav className="flagship-nav-links" aria-label="Main product navigation">
      {(path==='/'?['AI Tools','Image','PDF','Calculators'].map(name=>({href:'#hub-'+encodeURIComponent(name),name})):[{href:'/',name:'Home'},{href:'/studio',name:'AI Studio'},{href:'/tools',name:'60+ Tools'},{href:'/pricing',name:'Pricing'}]).map(item=>
-      <Link href={item.href} key={item.href} className={path===item.href||(item.href==='/tools'&&path.startsWith('/tools/'))?'active':''}
+      item.href.startsWith('#')?<a href={item.href} key={item.href}>{item.name}</a>:<Link href={item.href} key={item.href} className={path===item.href||(item.href==='/tools'&&path.startsWith('/tools/'))?'active':''}
         aria-current={path===item.href?'page':undefined}>{item.name}</Link>)}
     </nav>
     <div className="flagship-nav-actions">

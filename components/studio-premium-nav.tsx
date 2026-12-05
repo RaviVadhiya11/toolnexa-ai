@@ -30,7 +30,7 @@ export function StudioTopbar(){
    <span className="studio-premium-version">V4</span>
   </div>
   <div className="studio-premium-nav-links">
-   {tools.map(tool=><Link href={tool.path} key={tool.path}
+   {tools.map(tool=><Link href={tool.path} key={tool.path} prefetch={false}
     aria-current={pathname===tool.path?'page':undefined}
     className={pathname===tool.path?'selected':''}>
     <span aria-hidden="true">{tool.icon}</span>{tool.name}

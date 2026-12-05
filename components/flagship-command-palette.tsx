@@ -34,7 +34,10 @@ export function FlagshipCommandPalette(){
   const suites=studio.filter(item=>(item.name+' '+item.detail).toLowerCase().includes(q));
   const utilities=tools.filter(item=>(item.title+' '+item.description+' '+item.category).toLowerCase().includes(q))
    .map(t=>({href:'/tools/'+t.slug,name:t.title,detail:t.category+' · '+t.description,icon:t.icon}));
-  return [...suites,...utilities].slice(0,15);
+  // The career workspace and its canonical utility share a destination.
+  const unique=new Map<string,(typeof utilities)[number]|(typeof suites)[number]>();
+  for(const item of [...suites,...utilities])if(!unique.has(item.href))unique.set(item.href,item);
+  return [...unique.values()].slice(0,15);
  },[query,open]);
  useEffect(()=>{
   const onKey=(e:KeyboardEvent)=>{

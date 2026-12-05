@@ -1,6 +1,5 @@
 'use client';
 import {useEffect,useState} from 'react';
-import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
 import {categories,tools} from '@/lib/tools';
 
@@ -34,11 +33,11 @@ export function ToolList({compact=false}:{compact?:boolean}){
   </div>
   {!compact&&<div className="tool-catalogue-meta"><span>{list.length} tool{list.length===1?'':'s'} found</span>{(term||cat!=='All')&&<button type="button" onClick={clearFilters}>Clear filters</button>}</div>}
   <div className="tools-grid">
-   {shown.map(t=><Link className="tool-card tool-catalogue-card" key={t.slug} href={'/tools/'+t.slug}>
+   {shown.map(t=><a className="tool-card tool-catalogue-card" key={t.slug} href={'/tools/'+t.slug}>
     <div className="tool-catalogue-card-top"><span className="tool-icon">{t.icon}</span><span className="tool-card-free">FREE</span></div>
     <span className="tool-card-category">{t.category} TOOL</span><strong>{t.title}</strong><p>{t.description}</p>
     <span className="tool-card-action">Open tool <span aria-hidden="true">→</span></span>
-   </Link>)}
+   </a>)}
   </div>
   {list.length===0&&<div className="panel tool-empty-catalogue"><strong>No matching tools found</strong><p>Try another keyword or browse all 60 tools.</p><button type="button" className="button outline" onClick={clearFilters}>Show all tools</button></div>}
  </section>;

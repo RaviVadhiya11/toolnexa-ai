@@ -1,6 +1,5 @@
 'use client';
 import {useEffect,useState} from 'react';
-import Link from 'next/link';
 import {Search,Image as Photo,FileText,Calculator,Sparkles,Receipt,SquareDashed,Layers} from 'lucide-react';
 import {tools} from '@/lib/tools';
 
@@ -16,7 +15,8 @@ export function UtilityHub({studios}:{studios:Entry[]}){
    const next=filters.find(name=>location.hash==='#hub-'+encodeURIComponent(name));
    if(next){setCategory(next);setQuery('');setExpanded(false);document.getElementById('utility-hub')?.scrollIntoView();}
   };
-  sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync);
+  sync();window.addEventListener('hashchange',sync);window.addEventListener('popstate',sync);
+  return()=>{window.removeEventListener('hashchange',sync);window.removeEventListener('popstate',sync)};
  },[]);
  const entries=[...tools.map(t=>({...t,href:'/tools/'+t.slug})),...studios.map(s=>({...s,category:'Studio'}))];
  const ranked=entries.map(entry=>{
@@ -39,7 +39,7 @@ export function UtilityHub({studios}:{studios:Entry[]}){
   <h2>{category==='All Tools'?'All Utility Tools':category}</h2>
   <div className="hub-grid">{(limited?matches.slice(0,6):matches).map(tool=>{
    const Icon=icons[tool.index]??Layers;
-   return <Link href={tool.href} key={tool.href} className="hub-card"><span className={'hub-icon tone-'+tool.index}><Icon aria-hidden="true"/></span><div><h3>{tool.label}</h3><p>{tool.description}</p></div></Link>;
+   return <a href={tool.href} key={tool.href} className="hub-card"><span className={'hub-icon tone-'+tool.index}><Icon aria-hidden="true"/></span><div><h3>{tool.label}</h3><p>{tool.description}</p></div></a>;
   })}</div>
   {limited&&matches.length>6&&<button type="button" className="hub-more" onClick={()=>setExpanded(true)}>Show all {matches.length} tools</button>}
   {!matches.length&&<p role="status">No tools found. <button className="hub-more" onClick={()=>{setQuery('');setCategory('All Tools')}}>Clear filters</button></p>}
