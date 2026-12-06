@@ -13,6 +13,8 @@ import {AdvancedToolRunner} from '@/components/advanced-tool-runner';
 import {YouTubeThumbnailDownloader} from '@/components/youtube-thumbnail-downloader';
 import {SeoJsonLd} from '@/components/seo-json-ld';
 import {CANONICAL_SITE_URL} from '@/lib/site-url';
+// Only published catalogue slugs are routable; avoid soft 404s for arbitrary URLs.
+export const dynamicParams=false;
 export function generateStaticParams(){return tools.map(t=>({slug:t.slug}))}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
  const {slug}=await params;const tool=tools.find(item=>item.slug===slug);

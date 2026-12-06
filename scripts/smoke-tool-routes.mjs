@@ -57,9 +57,15 @@ try{
  }
  if(failures.length)throw Error('Route smoke failures:\n'+failures.join('\n'));
  const missing=await fetch(origin+'/tools/not-a-real-tool-smoke-check',{redirect:'manual',signal:AbortSignal.timeout(30000)});
- assert.equal(missing.status,404,'Unknown utility must return HTTP 404');
- await missing.body?.cancel();
- console.log('Route smoke: '+routes.length+'/'+routes.length+' public routes verified, including the intentional Career Studio alias; unknown tool returned 404.');
+ const missingHtml=await missing.text();
+ // Next.js can send the loading shell before a notFound() boundary, yielding
+ // HTTP 200 with a streamed 404. Never accept an ordinary successful tool page.
+ const streamed404=missing.status===200 &&
+  missingHtml.includes('NEXT_HTTP_ERROR_FALLBACK;404') &&
+  missingHtml.includes('This page is unavailable') &&
+  /<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*\bnoindex\b)[^>]*>/i.test(missingHtml);
+ assert.ok(missing.status===404||streamed404,'Unknown utility must return a real 404 or a verified noindex streamed 404 boundary; received '+missing.status);
+ console.log('Route smoke: '+routes.length+'/'+routes.length+' public routes verified, including the intentional Career Studio alias; unknown tool correctly rejected ('+missing.status+').');
 }catch(error){
  console.error(logs);
  throw error;
