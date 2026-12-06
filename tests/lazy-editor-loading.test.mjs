@@ -10,7 +10,7 @@ test('tool editors are split at client boundaries without disabling server rende
  assert.match(lazy,/^'use client'/);
  assert.doesNotMatch(lazy,/ssr\s*:\s*false/);
  for(const [name,file] of [['CareerStudio','career-studio'],['BillMaker','bill-maker'],['ToolRunner','tool-runner'],['AdvancedToolRunner','advanced-tool-runner'],['YouTubeThumbnailDownloader','youtube-thumbnail-downloader']]){
-  assert.ok(lazy.includes('export const '+name+"=dynamic(()=>import('./"+file+"').then(m=>m."+name+"),options)"));
+  assert.ok(lazy.includes('export const '+name+"=dynamic(()=>import('./"+file+"').then(m=>m."+name+"),{loading:EditorLoading})"));
   assert.ok(!route.includes("from '@/components/"+file+"'"));
  }
  assert.match(lazy,/role="status"/);
