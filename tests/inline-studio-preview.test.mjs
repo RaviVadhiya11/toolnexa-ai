@@ -39,7 +39,8 @@ test('BG editor supports genuine alpha restoration, erase, color, positioning an
  assert.match(ops,/cut\.data\[i\+3\]=Math\.round/);
  assert.match(ops,/src\.data\[i\+3\]/);
  assert.match(ui,/bgCanvas/);
- assert.match(ui,/onPointerDown=\{e=>\{if\(working\|\|bgSize!==100\|\|bgOffsetX!==0\|\|bgOffsetY!==0\)return;recordBG\(\);bgDrawing/);
+ assert.match(ui,/if\(bgPanel!=='refine'\)/);
+ assert.match(ui,/recordBG\(\);bgDrawing.current=true/);
  assert.match(ui,/onPointerMove=\{e=>\{if\(bgDrawing/);
  assert.match(ui,/onPointerUp=\{finishBgBrush\}/);
  assert.match(ui,/Transparent PNG/);

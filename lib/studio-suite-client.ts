@@ -9,7 +9,7 @@ const slugForPage=()=>{
  if(path.startsWith('/studio/image-to-vector'))return 'studio-image-to-vector';
  if(path.startsWith('/studio/svg-editor'))return 'studio-svg-editor';
  if(path.startsWith('/studio/convert'))return 'studio-convert';
- if(path.startsWith('/studio/background-remove'))return 'studio-background';
+ if(path.startsWith('/studio/background-remove')||path==='/tools/background-remover')return 'studio-background';
  if(path.startsWith('/studio/retouch'))return 'studio-retouch';
  if(path.startsWith('/studio/restore'))return 'studio-restore';
  if(path.startsWith('/studio/vector'))return 'studio-vector';

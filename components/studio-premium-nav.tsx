@@ -23,6 +23,7 @@ export function StudioTopbar(){
  // sticky toolbar from covering its mobile controls.
  if(pathname==='/studio/passport-social')return null;
  if(pathname==='/studio/zip-maker')return null;
+ if(['/studio/background-remove','/studio/retouch','/studio/restore'].includes(pathname))return null;
  return <nav className={'studio-premium-nav'+(pathname==='/studio/ai-voice'?' voice-studio-nav':'')} aria-label="Creator Studio tools">
   <div className="studio-premium-brand">
    <Link href="/studio"><span className="studio-premium-brand-icon">✦</span>

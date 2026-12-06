@@ -55,3 +55,61 @@ html.prism-bento .editor-background-presets .editor-bg-preset{display:grid;gap:4
 .editor-pdf-toolbar{display:flex;align-items:center;gap:7px;width:100%;font-size:12px}.editor-pdf-toolbar span{flex:1}.editor-pdf-toolbar button{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text)}.editor-pdf-toolbar button:disabled{opacity:.35}.editor-pdf-preview canvas{max-width:100%;height:auto;box-shadow:0 4px 14px #0002}.editor-pdf-preview p{font-size:12px;color:var(--muted);padding:9px;text-align:center}
 
 .editor-processing-fieldset{min-width:0;padding:0;margin:0;border:0}.editor-processing-fieldset:disabled{opacity:.7}
+
+/* Focused photo editor: edge-to-edge workspace, one tool panel, one canvas, export on demand.
+   Preserve the main site identity, access controls and actual browser processing. */
+html.prism-bento .premium-shell.focus-editor-shell>.premium-main{max-width:none;width:100%;padding:0 14px 24px}
+html.prism-bento .focus-editor-shell .flagship-top{position:relative;top:auto;margin:0 -14px 9px;min-height:52px}
+html.prism-bento .focus-editor-shell .flagship-nav-links{display:none}
+html.prism-bento .focus-editor-shell .premium-mobile-nav{display:none}
+html.prism-bento .focus-editor-shell .focus-photo-editor{max-width:none;margin:0;width:100%;border:1px solid var(--border);border-radius:14px;overflow:clip;background:var(--panel)}
+.focus-photo-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--border);background:var(--panel);padding:13px 16px;color:var(--text)}
+.focus-photo-back,.focus-photo-upload,.focus-photo-export{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;min-height:40px;padding:9px 12px;color:var(--text);font-weight:750;font-size:13px;text-decoration:none;cursor:pointer;white-space:nowrap;border:1px solid var(--border);background:var(--panel)}
+.focus-photo-title{flex:1;min-width:0}
+.focus-photo-title h1{font-size:17px;font-weight:850;line-height:1.3;margin:0}
+.focus-photo-title p{font-size:11px;color:var(--muted);margin:4px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.focus-photo-actions{display:flex;align-items:center;gap:7px}
+.focus-photo-export{background:#7337c9;color:#fff;border-color:#7337c9}
+.focus-photo-export:disabled,.focus-photo-upload[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.focus-photo-tools{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--panel);scrollbar-width:thin}
+.focus-photo-tools a{display:flex;align-items:center;gap:7px;white-space:nowrap;padding:10px 13px;border-radius:9px;color:var(--muted);font-size:12px;font-weight:700;text-decoration:none}
+.focus-photo-tools a[aria-current=page]{background:#efe5ff;color:#6530b4}
+html.prism-bento .focus-photo-editor .editor-pro-grid{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);grid-template-areas:"controls preview";gap:0;align-items:start;min-height:calc(100dvh - 180px);background:var(--bg)!important;border:0!important;box-shadow:none!important;border-radius:0}
+html.prism-bento .focus-photo-editor .editor-pro-grid>.suite-controls,html.prism-bento .focus-photo-editor .editor-pro-grid>.suite-advanced{grid-area:controls;width:100%;min-height:calc(100dvh - 180px);padding:17px;border:0!important;border-right:1px solid var(--border)!important;border-radius:0;box-shadow:none!important;background:var(--panel)!important;position:relative}
+html.prism-bento .focus-photo-editor [hidden]{display:none!important}
+.focus-sidebar-heading{display:grid;gap:7px;margin-bottom:15px}
+.focus-sidebar-heading strong{font-size:17px;color:var(--text)}
+.focus-sidebar-heading small{font-size:12px;color:var(--muted);line-height:1.5}
+.focus-upload-notice{font-size:12px;line-height:1.6;color:var(--muted);margin:10px 0}
+.focus-bg-tabs{display:flex;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--border);border-radius:11px}
+html.prism-bento .focus-bg-tabs button{flex:1;min-width:0;margin:0!important;padding:8px 5px!important;font-size:11px;min-height:36px;background:transparent!important;color:var(--text)!important;border:1px solid transparent!important;border-radius:8px}
+html.prism-bento .focus-bg-tabs button[aria-pressed=true]{background:var(--panel)!important;border-color:var(--border)!important;color:#7337c9!important;box-shadow:0 2px 5px #0001}
+html.prism-bento .focus-photo-editor .editor-pro-grid>.suite-canvas{grid-area:preview;position:sticky;top:12px;min-width:0;width:100%;padding:16px;border:0!important;border-radius:0;box-shadow:none!important;background:transparent!important}
+html.prism-bento .focus-photo-editor .studio-inline-upload{border:0!important;border-radius:12px;box-shadow:none!important;background:transparent!important}
+html.prism-bento .focus-photo-editor .studio-inline-empty{min-height:clamp(350px,62vh,690px);border:1px dashed #bba2de!important;background:var(--panel)!important;border-radius:12px;gap:12px}
+html.prism-bento .focus-photo-editor .studio-inline-empty strong{font-size:clamp(17px,2vw,23px);max-width:360px;line-height:1.3}
+.focus-upload-cta{display:none}
+.focus-photo-editor .studio-inline-empty .focus-upload-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 24px;border-radius:10px;background:#7337c9;color:#fff!important;font-size:14px!important;font-weight:800}
+html.prism-bento .focus-photo-editor .studio-inline-stage{height:clamp(360px,61dvh,740px);min-height:0;max-height:none;border:1px solid var(--border);border-radius:10px;background-color:#fff}
+html.prism-bento .focus-photo-editor .studio-inline-stage.studio-mat-dark{background-color:#20232a}
+html.prism-bento .focus-photo-editor .studio-inline-stage.studio-mat-white{background:#fff}
+html.prism-bento .focus-photo-editor .studio-inline-art,html.prism-bento .focus-photo-editor .studio-inline-custom,html.prism-bento .focus-photo-editor .studio-inline-custom canvas{max-height:calc(clamp(360px,61dvh,740px) - 12px)}
+html.prism-bento .focus-photo-editor .studio-inline-custom canvas{width:auto;height:auto;max-width:100%;object-fit:contain;cursor:default}
+html.prism-bento .focus-photo-editor .studio-inline-custom canvas.focus-brush-active,html.prism-bento .focus-photo-editor .studio-inline-custom canvas.suite-brush-canvas{cursor:crosshair}
+html.prism-bento .focus-photo-editor .studio-inline-toolbar{padding:8px;gap:6px}
+html.prism-bento .focus-photo-editor .studio-preview-options{padding:6px 9px}
+html.prism-bento .focus-photo-editor .studio-message{color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:10px;font-size:12px;margin:10px 0}
+html.prism-bento .focus-photo-editor .suite-controls>fieldset button:not(.studio-secondary),html.prism-bento .focus-photo-editor .suite-advanced>button:not(.studio-secondary){background:#7337c9}
+@media(max-width:760px){
+ html.prism-bento .premium-shell.focus-editor-shell>.premium-main{padding:0 8px 16px}
+ html.prism-bento .focus-editor-shell .flagship-top{margin:0 -8px 8px}
+ .focus-photo-topbar{padding:9px;gap:7px}.focus-photo-back,.focus-photo-upload,.focus-photo-export{padding:8px;min-height:38px;font-size:12px}
+ .focus-photo-back span,.focus-photo-upload span{display:none}.focus-photo-title h1{font-size:14px}
+ .focus-photo-tools{padding:5px}.focus-photo-tools a{padding:8px;font-size:11px}
+ html.prism-bento .focus-photo-editor .editor-pro-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "controls";min-height:0}
+ html.prism-bento .focus-photo-editor .editor-pro-grid>.suite-canvas{position:static;padding:8px}
+ html.prism-bento .focus-photo-editor .editor-pro-grid>.suite-controls,html.prism-bento .focus-photo-editor .editor-pro-grid>.suite-advanced{min-height:0;border-right:0!important;border-top:1px solid var(--border)!important;padding:14px}
+ html.prism-bento .focus-photo-editor .studio-inline-empty{min-height:270px}
+ html.prism-bento .focus-photo-editor .studio-inline-stage{height:clamp(230px,42dvh,390px)}
+ html.prism-bento .focus-photo-editor .studio-inline-art,html.prism-bento .focus-photo-editor .studio-inline-custom,html.prism-bento .focus-photo-editor .studio-inline-custom canvas{max-height:calc(clamp(230px,42dvh,390px) - 12px)}
+}
