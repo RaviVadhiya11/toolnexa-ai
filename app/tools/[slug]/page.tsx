@@ -6,9 +6,10 @@ import {toolMetadata} from '@/lib/tool-seo';
 import {toolSeo} from '@/lib/tool-seo-data';
 import {ToolSearchGuide} from '@/components/tool-search-guide';
 import {careerGuides} from '@/lib/career-guides';
-import {CareerStudio,BillMaker,ToolRunner,AdvancedToolRunner,YouTubeThumbnailDownloader} from '@/components/lazy-tool-editors';
+import {CareerStudio,BillMaker,ToolRunner,AdvancedToolRunner,YouTubeThumbnailDownloader,BackgroundEditor} from '@/components/lazy-tool-editors';
 import {SeoJsonLd} from '@/components/seo-json-ld';
 import {CANONICAL_SITE_URL} from '@/lib/site-url';
+import '../../studio/studio.css';
 // Only published catalogue slugs are routable; avoid soft 404s for arbitrary URLs.
 export const dynamicParams=false;
 export function generateStaticParams(){return tools.map(t=>({slug:t.slug}))}
@@ -37,6 +38,7 @@ export default async function ToolPage({params}:{params:Promise<{slug:string}>})
     operatingSystem:'Web browser'}
   ]
  };
+ if(slug==='background-remover')return <div className="editor-studio-route"><SeoJsonLd data={schema}/><BackgroundEditor/><ToolSearchGuide seoKey={slug}/></div>;
  return <div className="tool-detail-page"><SeoJsonLd data={schema}/>
   <nav className="tool-breadcrumb" aria-label="Breadcrumb"><Link href="/tools">All Tools</Link><span>›</span><span>{tool.category}</span><span>›</span><strong>{tool.title}</strong></nav>
   <header className="tool-detail-hero"><div className="tool-detail-hero-icon">{tool.icon}</div><div className="tool-detail-hero-main"><span className="tool-detail-category">{tool.category} TOOL · FREE DAILY ALLOWANCE</span><h1>{toolSeo[slug].title}</h1><p>{toolSeo[slug].description}</p></div></header>

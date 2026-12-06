@@ -9,3 +9,5 @@ export const BillMaker=dynamic(()=>import('./bill-maker').then(m=>m.BillMaker),{
 export const ToolRunner=dynamic(()=>import('./tool-runner').then(m=>m.ToolRunner),{loading:EditorLoading});
 export const AdvancedToolRunner=dynamic(()=>import('./advanced-tool-runner').then(m=>m.AdvancedToolRunner),{loading:EditorLoading});
 export const YouTubeThumbnailDownloader=dynamic(()=>import('./youtube-thumbnail-downloader').then(m=>m.YouTubeThumbnailDownloader),{loading:EditorLoading});
+
+export const BackgroundEditor=dynamic(()=>import('./studio-image-suite').then(m=>function BackgroundEditor(){return <m.StudioImageSuite mode="background"/>}),{loading:EditorLoading});

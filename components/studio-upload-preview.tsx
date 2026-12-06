@@ -5,12 +5,12 @@ type Props={
  id:string;accept:string;name?:string;sourceUrl?:string;outputUrl?:string;
  onFile:(file:File)=>void|Promise<void>;hint?:string;
  beforeLabel?:string;afterLabel?:string;transparent?:boolean;
- editor?:ReactNode;busy?:boolean;onReset?:()=>void;comparisonUrl?:string;
+ editor?:ReactNode;busy?:boolean;onReset?:()=>void;comparisonUrl?:string;emptyTitle?:string;emptyHint?:string;
 };
 export function StudioUploadPreview({
  id,accept,name='',sourceUrl='',outputUrl='',onFile,
  hint='JPG · PNG · WebP',beforeLabel='Original',afterLabel='Edited',
- transparent=false,editor,busy=false,onReset,comparisonUrl
+ transparent=false,editor,busy=false,onReset,comparisonUrl,emptyTitle='Drop your image here',emptyHint='or tap to upload and start creating'
 }:Props){
  const [compare,setCompare]=useState(false);
  const [holdOriginal,setHoldOriginal]=useState(false);
@@ -100,7 +100,7 @@ export function StudioUploadPreview({
    <p className="studio-inline-hint">Zoom {zoom}% · {hasOutput?'Use Split for a live before/after comparison.':'Your photo is ready. Process it to update this preview.'} <span className="studio-shortcut-hint">Keyboard: Space compare · + / − zoom</span></p>
   </div>:<label htmlFor={id} className="studio-inline-empty studio-premium-drop">
    <span className="studio-inline-icon" aria-hidden="true">✦</span>
-   <strong>Drop your image here</strong><span>or tap to upload and start creating</span>
+   <strong>{emptyTitle}</strong><span>{emptyHint}</span><span className="focus-upload-cta">Upload image</span>
    <small>{hint}</small>
   </label>}
  </div>;
