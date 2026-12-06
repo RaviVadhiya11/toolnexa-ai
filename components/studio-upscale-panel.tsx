@@ -6,7 +6,7 @@ import {downloadFile,imageBlob} from '@/lib/studio-suite-client';
 import {canUpscale,upscaleDimensions,type UpscalePlan,type UpscaleResolution} from '@/lib/studio-upscale';
 import type {StudioRunSlug} from '@/lib/studio-run-slugs';
 
-export function StudioUpscalePanel({getCanvas,format='photo',disabled=false,sourceKey='',usageSlug='studio-enhance',enableAI=false,onPreviewChange}:{
+export function StudioUpscalePanel({getCanvas,format='photo',disabled=false,sourceKey='',usageSlug='studio-enhance',enableAI=false,onPreviewChange,autoStartKey,focused=false,sourceDimensions,onBusyChange,onOutputSize,exportRef}:{
  getCanvas:()=>Promise<HTMLCanvasElement>;
  format?:'photo'|'cutout'|'vector';
  disabled?:boolean;
@@ -18,8 +18,14 @@ export function StudioUpscalePanel({getCanvas,format='photo',disabled=false,sour
  enableAI?:boolean;
  /** Optional: mirror the actual watermarked upscale preview in its original upload stage. */
  onPreviewChange?:(url:string)=>void;
+ autoStartKey?:string;
+ focused?:boolean;
+ sourceDimensions?:{width:number;height:number};
+ onBusyChange?:(busy:boolean)=>void;
+ onOutputSize?:(size:string)=>void;
+ exportRef?:React.RefObject<HTMLDivElement|null>;
 }){
- const [resolution,setResolution]=useState<UpscaleResolution>('4k');
+ const [resolution,setResolution]=useState<UpscaleResolution>(focused?'2x':'4k');
  const [engine,setEngine]=useState<'classic'|'ai'>('classic');
  const [exportFormat,setExportFormat]=useState<'webp'|'jpeg'|'png'>(format==='photo'?'jpeg':'png');
  const [exportQuality,setExportQuality]=useState(92);
@@ -36,6 +42,11 @@ export function StudioUpscalePanel({getCanvas,format='photo',disabled=false,sour
  const prepared=useRef<HTMLCanvasElement|null>(null);
  const [approved,setApproved]=useState(false);
  const generation=useRef(0);
+ const autoStarted=useRef('');
+ const running=useRef(false);
+ const downloadLock=useRef(false);
+ useEffect(()=>{onBusyChange?.(working||checkingDownload)},[working,checkingDownload,onBusyChange]);
+ useEffect(()=>{onOutputSize?.(resultSize)},[resultSize,onOutputSize]);
  useEffect(()=>{
   let active=true;
   const refresh=()=>void currentStudioQuota().then(q=>{
@@ -50,22 +61,37 @@ export function StudioUpscalePanel({getCanvas,format='photo',disabled=false,sour
  useEffect(()=>()=>{if(resultUrl)URL.revokeObjectURL(resultUrl)},[resultUrl]);
  useEffect(()=>{
   generation.current+=1;
+  running.current=false;
   prepared.current=null;
   setWorking(false);setResult(null);setResultUrl('');setResultSize('');setMessage('');setApproved(false);setShowPlans(false);setPhase('idle');
   onPreviewChange?.('');
  },[resolution,sourceKey,engine]);
+ // Only the first successful source decode starts automatically. Resolution and filter edits require an explicit new run.
+ useEffect(()=>{
+  if(!autoStartKey||disabled||autoStarted.current===autoStartKey)return;
+  const timer=window.setTimeout(()=>{
+   if(autoStarted.current===autoStartKey)return;
+   let target:UpscaleResolution='2x';
+   try{if(sourceDimensions)upscaleDimensions(sourceDimensions.width,sourceDimensions.height,target)}catch{target='4k'}
+   if(resolution!==target){setResolution(target);return;}
+   autoStarted.current=autoStartKey;
+   void upscale();
+  },180);
+  return()=>window.clearTimeout(timer);
+ },[autoStartKey,disabled,resolution,sourceDimensions?.width,sourceDimensions?.height]);
  const requiredTier=resolution==='8k'?'Premium':resolution==='2x'?'Starter':'Pro';
  const entitled=plan!==null&&canUpscale(plan,resolution);
  const resultReady=result!==null&&!working;
  async function upscale(){
-  if(working||disabled)return;
+  if(running.current||working||disabled||downloadLock.current)return;
+  running.current=true;
   const id=++generation.current;
   setWorking(true);setPhase('preparing');setMessage('Preparing upscale preview…');
-  prepared.current=null;setResult(null);setResultUrl('');setResultSize('');setShowPlans(false);
+  prepared.current=null;setResult(null);setResultUrl('');setResultSize('');setShowPlans(false);onPreviewChange?.('');
   try{
    const source=await getCanvas();
    if(generation.current!==id)return;
-   const {width,height}=upscaleDimensions(source.width,source.height,resolution);
+   const {width,height}=upscaleDimensions(sourceDimensions?.width??source.width,sourceDimensions?.height??source.height,resolution);
    // Everyone can process a preview. Keep the original three shared daily Free runs.
    await reserveStudioUsage(usageSlug);
    if(generation.current!==id)return;
@@ -75,7 +101,7 @@ export function StudioUpscalePanel({getCanvas,format='photo',disabled=false,sour
    let renderSource=source;
    if(enableAI&&engine==='ai'&&format==='photo'){
     const {neuralEnhance2x}=await import('@/lib/studio-neural-upscale');
-    renderSource=await neuralEnhance2x(source,setMessage);
+    renderSource=await neuralEnhance2x(source,message=>{if(generation.current===id)setMessage(message)});
    }
    if(generation.current!==id)return;
    setPhase('preview');setMessage('Creating a fast '+resolution.toUpperCase()+' preview…');
@@ -108,11 +134,14 @@ export function StudioUpscalePanel({getCanvas,format='photo',disabled=false,sour
   }catch(err){
    if(generation.current===id){setPhase('failed');setMessage(err instanceof Error?err.message:'Upscale failed. Try a smaller image.');}
   }finally{
-   if(generation.current===id)setWorking(false);
+   if(generation.current===id){running.current=false;setWorking(false);}
   }
  }
  async function download(){
-  if(checkingDownload||working)return;
+  if(checkingDownload||working||downloadLock.current)return;
+  if(focused&&!resultReady){setMessage('Generate an upscale preview first.');return;}
+  downloadLock.current=true;
+  const id=generation.current;
   setCheckingDownload(true);
   setMessage('Checking your active PayPal subscription…');
   try{
@@ -124,6 +153,7 @@ export function StudioUpscalePanel({getCanvas,format='photo',disabled=false,sour
    const data=await response.json().catch(()=>({error:'Unable to verify your plan'})) as {
     authorized?:boolean;error?:string;plan?:UpscalePlan
    };
+   if(generation.current!==id)return;
    if(response.status===401||response.status===403){
     setApproved(false);setShowPlans(true);
     setMessage('Full-resolution '+resolution.toUpperCase()+' download requires '+requiredTier+
@@ -138,7 +168,6 @@ export function StudioUpscalePanel({getCanvas,format='photo',disabled=false,sour
     return;
    }
    setMessage('Subscription verified. Preparing your full-resolution '+resultSize+' export…');
-   const id=generation.current;
    // Match preview-selected resolution exactly; AI model size may differ from input.
    const requested=resultSize.match(/^(\d+) × (\d+) px$/);
    if(!requested)throw Error('Preview dimensions unavailable. Run Upscale again.');
@@ -158,9 +187,9 @@ export function StudioUpscalePanel({getCanvas,format='photo',disabled=false,sour
    if(!await downloadFile(file,'toolnexa-'+resolution+'-upscaled.'+(exportFormat==='jpeg'?'jpg':exportFormat)))return;
    setMessage('✓ Full-quality '+resultSize+' download started. Your '+data.plan+' subscription is active.');
   }catch(err){setMessage(err instanceof Error?err.message:'Download verification failed. Please retry.')}
-  finally{setCheckingDownload(false)}
+  finally{downloadLock.current=false;setCheckingDownload(false)}
  }
- return <section className="studio-upscale-panel" aria-label="Image upscaling and subscription-gated download">
+ return <section className={"studio-upscale-panel"+(focused?" focus-upscale-panel":"")} aria-label="Image upscaling and subscription-gated download">
   <h2>Upscale Image · HD to 8K</h2>
   <p className="studio-note">Upload your image, select output size and enhance. Preview first; the full-resolution download needs a subscription. Free: 3 shared tool runs per UTC day.</p>
   <span className="studio-demo-field-label">Output resolution</span>
@@ -173,14 +202,14 @@ export function StudioUpscalePanel({getCanvas,format='photo',disabled=false,sour
    ] as const).map(item=><button key={item.key} type="button"
     className={'studio-v4-scale-card '+(resolution===item.key?'selected':'')}
     aria-pressed={resolution===item.key}
-    onClick={()=>setResolution(item.key)}>
+    disabled={working||checkingDownload} onClick={()=>setResolution(item.key)}>
      <span className="studio-v4-scale-heading"><strong>{item.name}</strong>
       <small>{item.tier}</small></span><span>{item.desc}</span>
    </button>)}
   </div>
   <label className="studio-v4-native-label" htmlFor="studio-shared-upscale-resolution">Resolution details</label>
   <select id="studio-shared-upscale-resolution" className="studio-v4-native-select" value={resolution}
-   onChange={event=>setResolution(event.target.value as UpscaleResolution)}>
+   disabled={working||checkingDownload} onChange={event=>setResolution(event.target.value as UpscaleResolution)}>
    <option value="2x">2× HD · Download Starter+</option>
    <option value="4x">4× HD · Download Pro+</option>
    <option value="4k">4K · up to 3840×2160 · Download Pro+</option>
@@ -190,12 +219,12 @@ export function StudioUpscalePanel({getCanvas,format='photo',disabled=false,sour
    <span className="studio-demo-field-label">Image processing engine</span>
    <div className="studio-v4-engine-grid" role="group" aria-label="Choose image enhancement engine">
     <button type="button" className={engine==='classic'?'selected':''} aria-pressed={engine==='classic'}
-     onClick={()=>setEngine('classic')}><strong>⚡ Fast Browser HD</strong><small>Local, quick interpolation</small></button>
+     disabled={working||checkingDownload} onClick={()=>setEngine('classic')}><strong>⚡ Fast Browser HD</strong><small>Local, quick interpolation</small></button>
     <button type="button" className={engine==='ai'?'selected':''} aria-pressed={engine==='ai'}
-     onClick={()=>setEngine('ai')}><strong>✦ On-device AI Detail</strong><small>Experimental neural 2× pass</small></button>
+     disabled={working||checkingDownload} onClick={()=>setEngine('ai')}><strong>✦ On-device AI Detail</strong><small>Experimental neural 2× pass</small></button>
    </div>
    <label className="studio-v4-native-label" htmlFor="studio-upscale-engine">Engine details</label>
-   <select className="studio-v4-native-select" id="studio-upscale-engine" value={engine} onChange={event=>setEngine(event.target.value as 'classic'|'ai')}>
+   <select className="studio-v4-native-select" id="studio-upscale-engine" value={engine} disabled={working||checkingDownload} onChange={event=>setEngine(event.target.value as 'classic'|'ai')}>
     <option value="classic">Classic HD · Fast, original colours</option>
     <option value="ai">AI Detail · Neural 2× pass (experimental)</option>
    </select>
@@ -203,7 +232,7 @@ export function StudioUpscalePanel({getCanvas,format='photo',disabled=false,sour
     'Uses a trained on-device neural 2× model for edges/textures, then resizes to the selected 4K/8K dimensions. First use downloads model weights; processing may be slow or unsupported on some phones. Details are estimates, not recovered ground truth.':
     'Fast high-quality canvas enlargement. Colour, sharpness and denoise settings are applied before upscaling.'}</p>
   </>}
-  <div className="studio-v4-export-options" aria-label="Image output options">
+  <div className="studio-v4-export-options" aria-label="Image output options" ref={exportRef}>
    <strong>Export settings</strong>
    <div className="studio-v4-format-group" role="group" aria-label="Image file format">
     {(['webp','jpeg','png'] as const).map(item=><button key={item} type="button"
@@ -226,14 +255,14 @@ export function StudioUpscalePanel({getCanvas,format='photo',disabled=false,sour
   <button type="button" className="studio-v4-enhance-cta" onClick={()=>void upscale()} disabled={working||disabled}>
    {working?'Enhancing…':'✦ Enhance & Upscale Image'}
   </button>
-  {resultUrl&&<div className="studio-upscale-preview"><img src={resultUrl} alt={'Watermarked low-resolution preview of '+resolution.toUpperCase()+' upscaled artwork'}/></div>}
+  {resultUrl&&!focused&&<div className="studio-upscale-preview"><img src={resultUrl} alt={'Watermarked low-resolution preview of '+resolution.toUpperCase()+' upscaled artwork'}/></div>}
   {resultReady&&<p className="studio-upscale-result">✓ Upscale complete — {resultSize}. Watermarked preview ready.</p>}
-  <button type="button" className="studio-hd studio-premium-download" disabled={checkingDownload||working}
+  <button type="button" className="studio-hd studio-premium-download" disabled={checkingDownload||working||(focused&&!resultReady)}
    aria-label={'Download Upscaled '+resolution.toUpperCase()+' image'}
    onClick={()=>void download()}>
    {checkingDownload?'Verifying & preparing download…':approved?'↓ Download Full '+resolution.toUpperCase():'🔒 Download '+resolution.toUpperCase()+' · Unlock'}
   </button>
-  {!resultReady&&<p className="studio-note">Download is always clickable. Free users see subscription plans; subscribed users should enhance the image first.</p>}
+  {!resultReady&&<p className="studio-note">{focused?"Generate a preview to enable Export.":"Download is always clickable. Free users see subscription plans; subscribed users should enhance the image first."}</p>}
   {resultReady&&<p className="studio-note">Full-resolution download requires an active {requiredTier} plan or higher. Click Download to check your subscription and view plans when needed.</p>}
   {planError?<p className="studio-note" role="status">Plan status could not be loaded. Download checks your subscription again.</p>:
    plan!==null?<p className="studio-note">Current plan: <strong>{plan}</strong>. {entitled?'Download will verify your active subscription.':'The '+resolution.toUpperCase()+' download requires '+requiredTier+' or higher.'}</p>:null}

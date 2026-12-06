@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
+import {ArrowLeft,Download,UploadCloud,Scissors,Eraser,ScanLine,Maximize2,SlidersHorizontal} from 'lucide-react';
 import {StudioUpscalePanel} from '@/components/studio-upscale-panel';
 import {StudioQuotaNotice} from '@/components/studio-quota';
 import {StudioUploadPreview} from '@/components/studio-upload-preview';
@@ -29,6 +30,11 @@ export function ProfessionalImageEnhancer(){
  const [previewLoading,setPreviewLoading]=useState(false);
  const [sampleLoading,setSampleLoading]=useState(false);
  const [upscaledPreview,setUpscaledPreview]=useState('');
+ const [upscaleBusy,setUpscaleBusy]=useState(false);
+ const [outputSize,setOutputSize]=useState('');
+ const [section,setSection]=useState<'upscale'|'adjust'>('upscale');
+ const exportRef=useRef<HTMLDivElement|null>(null);
+ function showExport(){setSection('upscale');requestAnimationFrame(()=>exportRef.current?.scrollIntoView({block:'start'}));}
  const previewSeq=useRef(0);
  useEffect(()=>{const image=takeStudioUpload();if(image)chooseFile(image)},[]);
  useEffect(()=>()=>{if(imageUrl)URL.revokeObjectURL(imageUrl)},[imageUrl]);
@@ -43,7 +49,7 @@ export function ProfessionalImageEnhancer(){
    }
    sourceRef.current=image;
    setDimensions({width:image.naturalWidth,height:image.naturalHeight});
-   setStatus('Image ready. Compare the enhancement and choose 2× / 4× / 4K / 8K.');
+   setStatus('Image loaded. Automatic upscale preview will start now.');
   };
   image.onerror=()=>{sourceRef.current=null;setDimensions({width:0,height:0});setStatus('Image cannot be decoded. Try another file.')};
   image.src=imageUrl;
@@ -71,15 +77,15 @@ export function ProfessionalImageEnhancer(){
  async function loadSample(kind:StudioSample){
   if(sampleLoading)return;
   setSampleLoading(true);
-  try{chooseFile(await studioSampleFile(kind));setStatus('Local demo illustration loaded. Select an enhancement preset to compare.')}
+  try{chooseFile(await studioSampleFile(kind));setStatus('Local demo illustration loaded. An upscale preview will start after decoding.')}
   catch(e){setStatus(e instanceof Error?e.message:'Demo sample unavailable')}
   finally{setSampleLoading(false)}
  }
  function chooseFile(file?:File){
-  if(!file)return;
+  if(!file||upscaleBusy)return;
   if(!['image/png','image/jpeg','image/webp'].includes(file.type)){setStatus('Choose a JPG, PNG or WebP image.');return}
   if(file.size>MAX_IMAGE){setStatus('Maximum upload size is 10 MB.');return}
-  sourceRef.current=null;setDimensions({width:0,height:0});setPreviewUrl('');setUpscaledPreview('');
+  sourceRef.current=null;setDimensions({width:0,height:0});setPreviewUrl('');setUpscaledPreview('');setOutputSize('');setSection('upscale');
   setFileName(file.name);setImageUrl(URL.createObjectURL(file));setCompare(55);
   setStatus('Opening '+file.name+'…');
  }
@@ -114,19 +120,23 @@ export function ProfessionalImageEnhancer(){
  async function processedCanvas(){
   const image=sourceRef.current;
   if(!image||!dimensions.width)throw Error('Upload a valid photo first.');
-  return enhancePhotoCanvas(image,settings,900);
+  // Keep more source detail than the old 900px processing limit while bounding mobile memory.
+  return enhancePhotoCanvas(image,settings,window.matchMedia('(max-width: 700px)').matches?1400:2400);
  }
  const loaded=dimensions.width>0;
  const sourceKey=[imageUrl,settings.brightness,settings.contrast,settings.saturation,settings.denoise,settings.sharpness,settings.warmth].join(':');
- return <div className="photo-enhance-page">
-  <header className="photo-enhance-hero">
-   <span className="studio-eyebrow">TOOLNEXA AI · CREATOR STUDIO</span>
-   <h1>AI Detail Enhancer &amp; Image Upscaler</h1>
-   <p>Upload a photo, improve sharpness and colours, compare before and after, and upscale to 2×, 4×, 4K or 8K. Preview using your Free daily runs; subscribe to download full resolution.</p>
-   <div className="photo-enhance-features"><span>✓ JPG · PNG · WebP</span><span>✓ AI detail option</span><span>✓ Up to 8K</span><span>✓ Before / After</span></div>
+ return <div className="photo-enhance-page focus-photo-editor focus-upscale-editor">
+  <header className="focus-photo-topbar">
+   <Link className="focus-photo-back" href="/studio" aria-label="Back to Creator Studio"><ArrowLeft size={19}/><span>All editors</span></Link>
+   <div className="focus-photo-title"><h1>Image Upscaler</h1><p>{fileName||'ToolNexa AI · Photo editor'}</p></div>
+   <div className="focus-photo-actions"><label className="focus-photo-upload" htmlFor="photo-enhance-input" aria-disabled={upscaleBusy}><UploadCloud size={17}/><span>{fileName?'Replace':'Upload image'}</span></label><button className="focus-photo-export" type="button" disabled={!upscaledPreview||upscaleBusy} onClick={showExport}><Download size={17}/> Export</button></div>
   </header>
-  <div className="photo-enhance-layout">
-   <section className="studio-panel photo-enhance-input">
+  <nav className="focus-photo-tools" aria-label="Photo editing tools"><Link href="/studio/enhance" aria-current="page"><Maximize2 size={17}/> Upscale</Link><Link href="/studio/background-remove"><Scissors size={17}/> Remove BG</Link><Link href="/studio/retouch"><Eraser size={17}/> Retouch</Link><Link href="/studio/restore"><ScanLine size={17}/> Restore</Link><Link href="/studio/passport-social">Resize for social</Link></nav>
+  <div className="suite-editor-grid editor-pro-grid">
+   <section className="studio-panel suite-controls photo-enhance-input">
+    <div className="focus-sidebar-heading"><strong>Upscale image</strong><small>Automatic first preview after upload. Each new upscale uses one shared daily run.</small></div>
+    <nav className="focus-bg-tabs" aria-label="Upscale controls"><button type="button" aria-pressed={section==='upscale'} onClick={()=>setSection('upscale')}>Upscale</button><button type="button" aria-pressed={section==='adjust'} disabled={upscaleBusy} onClick={()=>setSection('adjust')}><SlidersHorizontal size={13}/> Adjust</button></nav>
+    <div hidden={section!=='adjust'}><fieldset disabled={upscaleBusy} className="editor-processing-fieldset">
     <div className="studio-v4-samples" role="group" aria-label="Local illustrated sample images">
      <span>Try a demo scene:</span>
      {([
@@ -161,21 +171,23 @@ export function ProfessionalImageEnhancer(){
      <button type="button" className="studio-secondary" onClick={()=>choosePreset('natural')}>↶ Reset adjustments</button>
      <button type="button" className="studio-secondary" onClick={smartAutoEnhance} disabled={!loaded}>✦ Analyze exposure</button>
     </div>
-    <section className="studio-panel photo-enhance-upscale">
+    </fieldset></div>
+    <section className="photo-enhance-upscale focus-upscale-settings" hidden={section!=='upscale'}>
      <div className="photo-enhance-step"><span>03</span><div><h2>Upscale &amp; Download</h2>
       <p>Generate the result first; payment is checked only for the full-size download</p></div></div>
      <StudioQuotaNotice/>
      <StudioUpscalePanel getCanvas={processedCanvas} format="photo" disabled={!loaded}
-       sourceKey={sourceKey} usageSlug="studio-enhance" enableAI onPreviewChange={setUpscaledPreview}/>
+       sourceKey={sourceKey} usageSlug="studio-enhance" enableAI onPreviewChange={setUpscaledPreview}
+       autoStartKey={loaded?imageUrl:undefined} focused sourceDimensions={loaded?dimensions:undefined} onBusyChange={setUpscaleBusy} onOutputSize={setOutputSize} exportRef={exportRef}/>
     </section>
    </section>
-   <div className="photo-enhance-preview-group">
-    <section className="studio-panel photo-enhance-preview-panel">
-    <div className="photo-enhance-step"><span>01</span><div><h2>Upload Image</h2><p>Start with a photo from your device</p></div></div>
+   <div className="studio-panel suite-canvas focus-upscale-canvas">
+    <div className="editor-canvas-heading"><h2>{upscaledPreview?"Upscaled preview":"Image canvas"}</h2><span>{loaded?dimensions.width+" × "+dimensions.height+" px":"JPG, PNG, WebP"}</span></div>
+    {loaded&&<div className="focus-resolution-summary"><span>Original <b>{dimensions.width} × {dimensions.height} px</b></span><span>Output <b>{outputSize||"Not generated yet"}</b></span></div>}
     <StudioUploadPreview id="photo-enhance-input" accept="image/jpeg,image/png,image/webp"
       name={fileName} sourceUrl={loaded?imageUrl:''} outputUrl={upscaledPreview||previewUrl}
-      onFile={chooseFile} hint="JPG · PNG · WebP · up to 10 MB" busy={previewLoading}
-      beforeLabel="Original" afterLabel="Enhanced" onReset={()=>choosePreset('natural')}/>
+      onFile={chooseFile} hint="JPG · PNG · WebP · up to 10 MB" busy={previewLoading||upscaleBusy} emptyTitle="Upload an image to upscale" emptyHint="Drag & drop or choose a photo · automatic preview"
+      beforeLabel="Original" afterLabel={upscaledPreview?"Upscaled preview":"Enhanced preview"} onReset={()=>choosePreset('natural')}/>
     {fileName&&<p className="photo-upload-meta">{fileName} {loaded?'· '+dimensions.width+' × '+dimensions.height+' px':''}</p>}
      <div className="studio-work-top"><strong>Before / After Image Preview</strong><span>{previewLoading?'Enhancing preview…':loaded?'Ready to compare':'No image selected'}</span></div>
      <details className="studio-v4-detailed-compare">
@@ -193,9 +205,7 @@ export function ProfessionalImageEnhancer(){
      </div>
      </details>
      <p role="status" className="studio-message">{status}</p>
-     <p className="studio-note">Preview uses local photo filters. Select <strong>AI Detail</strong> below for an additional trained neural super-resolution pass when your device supports it.</p>
-    </section>
-
+     <p className="studio-note">Initial preview uses local photo filters. Select <strong>AI Detail</strong> in the Upscale panel for an additional trained neural super-resolution pass when your device supports it.</p>
    </div>
   </div>
   <p className="photo-enhance-footnote">

@@ -115,3 +115,20 @@ html.prism-bento .focus-photo-editor .suite-controls>fieldset button:not(.studio
 }
 
 .focus-export-quality{display:grid;gap:8px;font-size:12px;color:var(--text);margin:14px 0}.focus-export-quality input{width:100%;accent-color:#7337c9}.focus-photo-editor .suite-advanced,.focus-photo-editor .suite-controls{scroll-margin-top:12px}.focus-photo-editor .focus-photo-upload:focus-within{outline:2px solid #7337c9}
+
+/* Upscale uses the same dedicated editor shell as background removal. */
+html.prism-bento .focus-upscale-editor .photo-enhance-upscale{padding:0;border:0;margin-top:14px;min-width:0}
+html.prism-bento .focus-upscale-editor .studio-upscale-panel{display:flex;flex-direction:column;gap:9px;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+.focus-upscale-panel .studio-v4-export-options{order:2;scroll-margin-top:16px}
+.focus-upscale-panel .studio-premium-download{order:3}
+.focus-upscale-panel .studio-message{order:4}
+.focus-upscale-panel .studio-v4-enhance-cta{order:0}
+.focus-upscale-panel .studio-upscale-result{order:1}
+.focus-resolution-summary{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.focus-resolution-summary>span{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--muted)}
+.focus-resolution-summary b{color:var(--text);margin-left:6px}
+.focus-upscale-editor .photo-enhance-footnote{padding:12px 16px;margin:0;border-top:1px solid var(--border);font-size:12px}
+html.prism-bento .focus-upscale-editor .suite-controls .studio-v4-scale-card{margin:0}
+html.prism-bento .focus-upscale-editor .suite-controls .studio-v4-engine-grid button{margin:0}
+html.prism-bento .focus-upscale-editor .focus-bg-tabs button{display:flex;align-items:center;justify-content:center;gap:5px}
+html.prism-bento .focus-upscale-editor .studio-v4-detailed-compare{margin-top:12px}
