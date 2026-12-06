@@ -32,6 +32,7 @@ const pricing=[
 ] as const;
 export default function Home(){return <div className="premium-home flagship-home">
  <UtilityHub studios={studioItems.map(({href,title,desc})=>({href,title,description:desc}))}/>
+ <section className="prism-creator-banner" aria-label="Creator Studio"><div className="prism-creator-art" aria-hidden="true"><Palette size={58}/><Sparkles size={27}/></div><div><span className="prism-hero-kicker">CREATOR STUDIO</span><h2>ToolNexa AI <span>Creator Studio</span></h2><p>A dedicated workspace to edit images, create documents and work with AI. Explore 14 specialist Studio workspaces.</p></div><Link className="button" href="/studio">Open Creator Studio <ArrowRight size={16}/></Link></section>
  <div className="hub-actions"><Link href="/tools">Explore all tools <ArrowRight size={16}/></Link>
   <Link href="/studio">Open AI Studio</Link><FlagshipHomeExperience mode="upload"/></div>
  <nav className="flagship-classic-shortcuts" aria-label="Quick access to the original tool categories and editors">
