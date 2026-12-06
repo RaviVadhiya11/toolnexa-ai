@@ -1,0 +1,106 @@
+/* Cloud Studio — design 02. Global visual layer over tested layouts.
+   Keep the existing tool engines, preview canvases and payment boundaries intact. */
+html.cloud-studio.light{
+ --bg:#f5f8fc;--panel:#fff;--text:#142440;--muted:#52647d;--border:#d6e1ef;--accent:#2563eb;
+ --studio-primary:#2563eb;--studio-cyan:#087da7;--studio-soft:#eef5ff;
+ color-scheme:light;
+}
+html.cloud-studio.dark{
+ --bg:#101b2c;--panel:#18263a;--text:#edf5ff;--muted:#b5c8e2;--border:#354d6b;--accent:#75b4ff;
+ --studio-primary:#367bf5;--studio-cyan:#5ad5ed;--studio-soft:#1e3047;
+}
+html.cloud-studio body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html.cloud-studio.light body{background:#f5f8fc!important;color:var(--text)}
+html.cloud-studio.dark body{background:#101b2c!important;background-image:none!important;color:var(--text)}
+html.cloud-studio.light .premium-shell{--ng-fill:#fff;--ng-edge:#d6e1ef;--ng-glow:0 5px 18px #284a7910;--ng-ink:#142440;--ng-muted:#52647d;background:#f5f8fc}
+html.cloud-studio.dark .premium-shell{--ng-fill:#18263a;--ng-edge:#354d6b;--ng-glow:0 5px 18px #0003;background:#101b2c}
+html.cloud-studio .premium-shell .brand-icon{background:linear-gradient(145deg,#347af6,#1456cb)!important;border-color:#8cbbff;box-shadow:0 3px 8px #2563eb25}
+html.cloud-studio.light .premium-shell .flagship-top{background:#fffffff5!important;border-color:#d6e1ef!important;box-shadow:0 4px 18px #284a7910!important;color:var(--text)}
+html.cloud-studio.light .premium-shell .flagship-brand-link,html.cloud-studio.light .premium-shell .flagship-brand-link b,html.cloud-studio.light .premium-shell .premium-brand em{color:#1759cc;text-shadow:none}
+html.cloud-studio.light .premium-shell .flagship-nav-links{background:#f5f8fc;border-color:var(--border)}
+html.cloud-studio.light .premium-shell .flagship-nav-links a{color:#405570}
+html.cloud-studio.light .premium-shell .flagship-nav-links a:is(:hover,.active){background:#e5efff!important;color:#164eae!important;box-shadow:none}
+html.cloud-studio.light .premium-shell :is(.flagship-nav-menu,.flagship-search-trigger,.flagship-theme-toggle,.flagship-workspace-link,.flagship-account-trigger,.flagship-account-skeleton){background:#fff!important;color:#314968!important;border:1px solid var(--border)!important;box-shadow:none}
+html.cloud-studio .premium-shell :is(.flagship-gold-cta,.premium-sidebar-cta,.tier-cta,.flagship-plan-cta,.button:not(.outline),.studio-premium-nav-plan){background:#2563eb!important;color:white!important;border-color:#2563eb!important;box-shadow:0 4px 12px #2563eb24!important}
+html.cloud-studio .premium-shell :is(.button:not(.outline),.tier-cta,.flagship-gold-cta):hover{background:#174dbb!important;transform:none}
+html.cloud-studio.light .premium-shell .flagship-proplus-badge{background:#e8f1ff;color:#1759cc;border-color:#c4d9ff}
+html.cloud-studio.light .premium-shell>.premium-sidebar.flagship-workspace-drawer{background:#fff!important;color:var(--text);border-color:var(--border);box-shadow:0 16px 50px #203b6426}
+html.cloud-studio.light .premium-shell .flagship-workspace-drawer .nav{color:#405570}
+html.cloud-studio.light .premium-shell .flagship-workspace-drawer .nav:is(:hover,.active){background:#e8f1ff;color:#164eae}
+html.cloud-studio.light .premium-shell .flagship-drawer-shortcuts a{background:#f3f7fd;color:#344c6e;border-color:var(--border)}
+html.cloud-studio.light .premium-shell .premium-sidebar-upgrade{background:#edf5ff!important;color:var(--text);border-color:#c5daf9}
+html.cloud-studio.light .premium-shell .premium-sidebar-upgrade :is(strong,p){color:var(--text)}
+html.cloud-studio.light .premium-shell .premium-sidebar-label{color:#536987}
+html.cloud-studio.light .premium-shell .premium-mobile-nav{background:#fffffff5!important;border-color:var(--border)!important;box-shadow:0 -4px 16px #284a7910}
+html.cloud-studio.light .premium-shell .premium-mobile-nav>a{color:#52647d}
+html.cloud-studio.light .premium-shell .premium-mobile-nav>a.active{background:#e5efff!important;color:#1759cc!important}
+.cloud-studio .utility-hub{padding:clamp(14px,2.8vw,32px);background:transparent!important;border:0}
+html.cloud-studio.light .utility-hub{--ink:#142440;--muted:#52647d;--line:#d6e1ef;--card:#fff}
+html.cloud-studio.dark .utility-hub{--ink:#edf5ff;--muted:#b5c8e2;--line:#354d6b;--card:#18263a}
+.cloud-studio .utility-hub .hub-intro{padding:clamp(30px,5vw,64px) 20px 24px;border:1px solid var(--line);border-radius:24px;margin:0 0 30px;background:linear-gradient(120deg,#e6edff,#e4f8ff);text-align:center}
+html.cloud-studio.dark .utility-hub .hub-intro{background:linear-gradient(120deg,#1d385d,#163a4d)}
+.cloud-hero-kicker{display:inline-flex;align-items:center;gap:7px;color:#1759cc;background:#fff9;border:1px solid #bad2f6;border-radius:999px;padding:8px 12px;margin-bottom:16px;font-size:10px;font-weight:800;letter-spacing:.1em}
+html.cloud-studio.dark .cloud-hero-kicker{background:#18263a;color:#b5d6ff;border-color:#41658f}
+.cloud-studio .utility-hub .hub-intro h1{font-size:clamp(32px,5.2vw,68px);letter-spacing:-.055em;line-height:1.08}
+.cloud-studio .utility-hub .hub-intro h1 span{display:inline;color:#1759cc}
+html.cloud-studio.dark .utility-hub .hub-intro h1 span{color:#86bdff}
+.cloud-studio .hub-search{box-shadow:0 8px 22px #285ca218;max-width:620px;border-radius:12px}
+.cloud-studio .hub-search>svg{color:#4077ce;flex-shrink:0}
+.cloud-studio .hub-filters button[aria-pressed=true]{background:#2563eb;border-color:#2563eb;color:#fff}
+.cloud-studio .hub-card{border-radius:16px;padding:20px;box-shadow:0 4px 15px #284a790c;transition:box-shadow .18s,border-color .18s}
+.cloud-studio .hub-card:hover,.cloud-studio .hub-card:focus-visible{border-color:#6da5f8;box-shadow:0 8px 22px #2563eb18}
+.cloud-studio .hub-icon{background:#e4efff;color:#1b5ac0}
+.cloud-studio .hub-icon.tone-1{background:#dff6ea;color:#167449}
+.cloud-studio .hub-icon.tone-2{background:#ffe7e7;color:#b53c3c}
+.cloud-studio .hub-icon.tone-5{background:#fff0db;color:#9a5210}
+.cloud-studio .hub-more{color:#1759cc;background:#eaf2ff;border-color:#c5d9f7;font-weight:700}
+html.cloud-studio.dark .hub-more{color:#c1dcff;background:#1f395a;border-color:#41658f}
+html.cloud-studio.light .premium-shell :is(.panel,.stat,.tool-card,.tool-catalogue-card,.suite-tile,.tier-card,.member-feature-card,.member-metric,.studio-panel,.flagship-bento-card,.flagship-plan-card,.flagship-metrics>div,.flagship-utilities,.flagship-compare-table-wrap,.ng-compare-section,.career-panel,.bn-card,.tools-studio-spotlight){background:#fff!important;color:var(--text);border:1px solid var(--border)!important;box-shadow:var(--ng-glow)!important;border-radius:16px}
+html.cloud-studio.light .premium-shell :is(.premium-tools-header,.member-hero,.flagship-trust,.suite-suite-note,.career-banner,.bn-head){background:linear-gradient(120deg,#e6edff,#e4f8ff)!important;color:var(--text)!important;border:1px solid #cbdcf2!important;box-shadow:var(--ng-glow)!important}
+html.cloud-studio.light .premium-shell :is(.premium-tools-header,.member-hero,.flagship-trust) :is(h1,h2,h3,p,strong){color:var(--text)}
+html.cloud-studio.light .premium-shell .premium-tools-header h1 span{background:none!important;-webkit-text-fill-color:#1759cc!important;color:#1759cc!important}
+html.cloud-studio.light .premium-shell :is(.field,.search,.tool-discovery-input,.tool-sort,.button.outline){background:#fff!important;color:var(--text)!important;border:1px solid #ccd9eb!important;box-shadow:none}
+html.cloud-studio.light .premium-shell .button.outline:hover{background:#e8f1ff!important;color:#164eae!important}
+html.cloud-studio.light .premium-shell :is(.flagship-classic-shortcuts a,.flagship-hero-upload,.flagship-compare-frame,.member-hero-meta,.studio-premium-nav){background:#fff!important;color:var(--text)!important;border-color:var(--border)!important;box-shadow:var(--ng-glow)!important}
+html.cloud-studio.light .premium-shell .studio-premium-nav-links a{color:#405570}
+html.cloud-studio .premium-shell .studio-premium-nav-links a.selected{background:#2563eb!important;color:#fff!important;box-shadow:none}
+html.cloud-studio.light .premium-shell :is(.flagship-bento-icon,.tool-catalogue-card .tool-icon,.suite-tile-art,.premium-trust-icon){background:#e4efff!important;color:#1759cc!important;border-color:#c9dcfa!important;box-shadow:none}
+html.cloud-studio.light .premium-shell :is(.flagship-kicker,.flagship-kicker.gold,.flagship-bento-link,.flagship-section-head>a,.ng-compare-link,.suite-tile b,.studio-eyebrow){color:#1759cc}
+html.cloud-studio.light .premium-shell :is(.flagship-bento-tag,.badge,.tier-tag){background:#e8f1ff;color:#1759cc;border-color:#c4d9ff}
+html.cloud-studio.light .premium-shell :is(.flagship-bento-card.featured,.flagship-plan-card.popular,.tier-card.featured){border-color:#8cb5f8!important;background:linear-gradient(150deg,#fff,#f0f6ff)!important}
+html.cloud-studio.light .premium-shell .flagship-metrics strong{text-shadow:none}
+html.cloud-studio.light .premium-shell .flagship-plan-card .flagship-plan-cta{color:#fff!important}
+html.cloud-studio.light .premium-shell .flagship-hero-upload button{background:#2563eb!important;color:#fff}
+html.cloud-studio.light .premium-shell .flagship-upload-icon{background:#e4efff;color:#1759cc;box-shadow:none}
+html.cloud-studio.light .premium-shell .premium-main .editorial-footer{background:#fff!important;border:1px solid var(--border)!important;box-shadow:var(--ng-glow)!important;color:var(--text)}
+html.cloud-studio.light .premium-shell .editorial-footer-contact-section{background:#eff5ff!important;border-color:var(--border)}
+html.cloud-studio.light .premium-shell .editorial-footer-bottom{background:#f5f8fc}
+html.cloud-studio.light .premium-shell :is(.editorial-footer-column a,.editorial-footer-legal a,.editorial-contact-copy p,.editorial-footer-about p){color:#435773}
+html.cloud-studio.light .premium-shell .bn-studio{--bn-border:#d6e1ef;--bn-muted:#52647d}
+html.cloud-studio.light .premium-shell .bn-brand :is(svg,small){color:#1759cc}
+html.cloud-studio.light .premium-shell .voice-page{--voice-ink:#142440;--voice-muted:#52647d;--voice-line:#d6e1ef;--voice-surface:#fff;--voice-soft:#eef5ff;--voice-accent:#1759cc;--voice-panel:#fff}
+html.cloud-studio.light .premium-shell .youtube-thumb-studio{--yt-border:#d6e1ef;--yt-muted:#52647d;background:#fff;color:#142440;border-color:var(--border);box-shadow:var(--ng-glow)}
+html.cloud-studio.light .premium-shell .youtube-thumb-studio :is(.youtube-thumb-input-panel,.youtube-thumb-preview-panel,.youtube-thumb-options-panel){background:#f5f8fc;border-color:var(--border)}
+html.cloud-studio.light .premium-shell .youtube-thumb-studio :is(.youtube-thumb-heading h2,.youtube-thumb-heading p,.youtube-thumb-input-panel label,.youtube-thumb-section-head>span:first-child,.youtube-thumb-input-details,.youtube-thumb-image-caption){color:#142440}
+html.cloud-studio.light .premium-shell .youtube-thumb-input-wrap input{background:white;color:#142440;border-color:var(--border)}
+/* Body-level portals: style separately without interfering with scroll/focus management. */
+html.cloud-studio.light .premium-shell .secure-checkout-dialog,html.cloud-studio.light .studio-paywall-overlay .studio-paywall-dialog{background:#fff!important;color:#142440!important;border-color:#c5d9f7!important;box-shadow:0 22px 72px #14244040!important}
+html.cloud-studio.light .premium-shell :is(.secure-checkout-backdrop),html.cloud-studio.light .studio-paywall-overlay{background:#152b4e66}
+html.cloud-studio.light .premium-shell :is(.secure-checkout-header,.secure-checkout-methods,.secure-checkout-summary,.secure-checkout-method-info,.secure-checkout-provider),html.cloud-studio.light .studio-paywall-overlay :is(.studio-paywall-header,.studio-paywall-plan,.studio-paywall-footer){background:#eff5ff!important;border-color:#cbdcf2!important;color:#142440;box-shadow:none}
+html.cloud-studio.light .premium-shell.secure-checkout-portal-root .secure-checkout-dialog>.secure-checkout-action{background:#fff!important;border-color:#d6e1ef;box-shadow:none;color:#142440}
+html.cloud-studio.light .premium-shell .secure-checkout-dialog :is(h2,h3,strong,p,small,.secure-checkout-method-info span,.secure-checkout-provider-label,.secure-checkout-eyebrow,.secure-checkout-note){color:#344c6e!important}
+html.cloud-studio.light .premium-shell .secure-checkout-dialog .secure-checkout-price strong{color:#142440!important}
+html.cloud-studio.light .premium-shell .secure-checkout-close,html.cloud-studio.light .studio-paywall-overlay .studio-paywall-close{background:#fff;color:#142440;border-color:#cbdcf2}
+html.cloud-studio .premium-shell .secure-checkout-lock{background:#2563eb}
+html.cloud-studio.light .studio-paywall-overlay .studio-paywall-dialog :is(h2,p,strong,small,.studio-eyebrow,.studio-paywall-plan span,.studio-note){color:#344c6e!important}
+html.cloud-studio .studio-paywall-overlay .studio-paywall-dialog :is(.studio-paywall-retry,.studio-paywall-plan-link){background:#2563eb!important;color:white!important;box-shadow:none}
+html.cloud-studio.light .studio-paywall-overlay .studio-paywall-secondary{background:#fff;color:#1759cc;border-color:#cbdcf2}
+html.cloud-studio .premium-shell :is(a,button,input,select,textarea):focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+@media(max-width:700px){
+ .cloud-studio .utility-hub{padding:0}
+ .cloud-studio .utility-hub .hub-intro{padding:29px 13px 17px;border-radius:18px;margin-bottom:20px}
+ .cloud-studio .hub-card{padding:14px;border-radius:13px}
+ .cloud-studio .hub-intro h1 span{display:block}
+ .cloud-studio .hub-search input{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.cloud-studio .hub-card{transition:none}}
