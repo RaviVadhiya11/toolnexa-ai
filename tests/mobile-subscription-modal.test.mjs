@@ -51,15 +51,14 @@ test('payment gates and retry authorization remain server checked',()=>{
  assert.match(studio,/data\.authorized!==true/);
 });
 
-test('PayPal and PhonePe are still the only gateways and their single CTA is pinned below scroll content',()=>{
+test('PayPal is the only gateway and its single CTA is pinned below scroll content',()=>{
  const pricing=read('components/premium-pricing.tsx');
  const css=read('app/neon-glass-3d.css');
  assert.match(pricing,/secure-checkout-portal-root/);
  assert.match(pricing,/createPortal\(/);
  assert.match(pricing,/aria-label="Single secure payment action"/);
- assert.match(pricing,/paymentMethod==='paypal'/);
- assert.match(pricing,/paymentMethod==='phonepe'/);
- assert.doesNotMatch(pricing,/paymentMethod==='upi'|paymentMethod==='card'/);
+ assert.match(pricing,/Only payment method/);
+ assert.doesNotMatch(pricing,/phonepe|paymentMethod/i);
  const body=pricing.indexOf('className="secure-checkout-scroll"');
  const action=pricing.indexOf('className="secure-checkout-action"');
  const bodyEnd=pricing.lastIndexOf('</div>',action);
