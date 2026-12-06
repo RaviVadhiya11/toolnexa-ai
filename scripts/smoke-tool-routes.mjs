@@ -65,6 +65,25 @@ try{
   missingHtml.includes('This page is unavailable') &&
   /<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*\bnoindex\b)[^>]*>/i.test(missingHtml);
  assert.ok(missing.status===404||streamed404,'Unknown utility must return a real 404 or a verified noindex streamed 404 boundary; received '+missing.status);
+ // Validate publisher verification and the public-launch crawl switch against
+ // the actual built server, without enabling ads or changing production flags.
+ const ads=await fetch(origin+'/ads.txt',{signal:AbortSignal.timeout(30000)});
+ assert.equal(ads.status,200,'ads.txt must be publicly served');
+ assert.ok((await ads.text()).includes(read('public/ads.txt').trim()),'ads.txt publisher record mismatch');
+ const robots=await fetch(origin+'/robots.txt',{signal:AbortSignal.timeout(30000)});
+ assert.equal(robots.status,200);
+ const robotsText=await robots.text();
+ const sitemap=await fetch(origin+'/sitemap.xml',{signal:AbortSignal.timeout(30000)});
+ assert.equal(sitemap.status,200);
+ const xml=await sitemap.text();
+ if(process.env.SITE_PUBLIC_LAUNCH_ENABLED==='true'){
+  assert.match(robotsText,/Sitemap:\s*https:\/\/toolnexaai\.com\/sitemap\.xml/i);
+  for(const slug of slugs)assert.ok(xml.includes('<loc>https://toolnexaai.com/tools/'+slug+'</loc>'),'Missing sitemap tool '+slug);
+ }else{
+  assert.match(robotsText,/Disallow:\s*\/\s*(?:\r?\n|$)/i);
+  assert.doesNotMatch(xml,/<loc>/i);
+ }
+ console.log('SEO smoke: ads.txt, robots.txt and sitemap match the configured public-launch mode.');
  console.log('Route smoke: '+routes.length+'/'+routes.length+' public routes verified, including the intentional Career Studio alias; unknown tool correctly rejected ('+missing.status+').');
 }catch(error){
  console.error(logs);

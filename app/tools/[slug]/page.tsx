@@ -6,11 +6,7 @@ import {toolMetadata} from '@/lib/tool-seo';
 import {toolSeo} from '@/lib/tool-seo-data';
 import {ToolSearchGuide} from '@/components/tool-search-guide';
 import {careerGuides} from '@/lib/career-guides';
-import {CareerStudio} from '@/components/career-studio';
-import {BillMaker} from '@/components/bill-maker';
-import {ToolRunner} from '@/components/tool-runner';
-import {AdvancedToolRunner} from '@/components/advanced-tool-runner';
-import {YouTubeThumbnailDownloader} from '@/components/youtube-thumbnail-downloader';
+import {CareerStudio,BillMaker,ToolRunner,AdvancedToolRunner,YouTubeThumbnailDownloader} from '@/components/lazy-tool-editors';
 import {SeoJsonLd} from '@/components/seo-json-ld';
 import {CANONICAL_SITE_URL} from '@/lib/site-url';
 // Only published catalogue slugs are routable; avoid soft 404s for arbitrary URLs.
