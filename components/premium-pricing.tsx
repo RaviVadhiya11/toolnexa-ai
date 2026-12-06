@@ -12,14 +12,12 @@ export function PremiumPricing({clientId,plans,enabled,yearlyEnabled}:{
 }){
  const [billingPeriod,setBillingPeriod]=useState<BillingPeriod>('monthly');
  const [selected,setSelected]=useState<PaidTier|null>(null);
- const [paymentMethod,setPaymentMethod]=useState<'paypal'|'phonepe'>('paypal');
  useEffect(()=>{
   const chosen=new URLSearchParams(window.location.search).get('plan');
   if(chosen&&paidTiers.includes(chosen as PaidTier)){
    const requestedBilling=new URLSearchParams(window.location.search).get('billing');
    if(requestedBilling==='monthly'||requestedBilling==='yearly')setBillingPeriod(requestedBilling);
    setSelected('Premium');
-   setPaymentMethod('paypal');
   }
  },[]);
  useEffect(()=>{
@@ -65,7 +63,7 @@ export function PremiumPricing({clientId,plans,enabled,yearlyEnabled}:{
   </p>
   <div className="tier-grid two-plan-grid">
    <article className="tier-card"><div><span className="tier-tag">Free</span><h2 className="mt-2">Free</h2><p className="muted text-sm mt-2">For everyday use</p></div><p className="tier-price">$0<span> / forever</span></p><ul className="tier-features">{freeFeatures.map(feature=><li key={feature}>{feature}</li>)}</ul><a className="tier-cta" href="/tools">Explore Free Tools</a></article>
-   <article className="tier-card featured"><span className="popular-label">ALL PREMIUM FEATURES</span><div><span className="tier-tag">Premium</span><h2 className="mt-2">Premium</h2><p className="muted text-sm mt-2">For creators and professionals</p></div><p className="tier-price">${publicPremiumPrices[billingPeriod]}<span> / {periodLabel}</span></p>{billingPeriod==='yearly'&&<p className="muted text-sm">Billed $59.99 upfront yearly</p>}<ul className="tier-features">{premiumFeatures.map(feature=><li key={feature}>{feature}</li>)}</ul><button type="button" className="tier-cta" onClick={()=>{setSelected('Premium');setPaymentMethod('paypal')}}>{ready?'Upgrade Premium':'View Premium Checkout'}</button>{!ready&&<p className="small-note">New Premium checkout is pending verified PayPal plan configuration.</p>}</article>
+   <article className="tier-card featured"><span className="popular-label">ALL PREMIUM FEATURES</span><div><span className="tier-tag">Premium</span><h2 className="mt-2">Premium</h2><p className="muted text-sm mt-2">For creators and professionals</p></div><p className="tier-price">${publicPremiumPrices[billingPeriod]}<span> / {periodLabel}</span></p>{billingPeriod==='yearly'&&<p className="muted text-sm">Billed $59.99 upfront yearly</p>}<ul className="tier-features">{premiumFeatures.map(feature=><li key={feature}>{feature}</li>)}</ul><button type="button" className="tier-cta" onClick={()=>setSelected('Premium')}>{ready?'Upgrade Premium':'View Premium Checkout'}</button>{!ready&&<p className="small-note">New Premium checkout is pending verified PayPal plan configuration.</p>}</article>
   </div>
   <p className="small-note mt-5">Recurring billing, immediate cancellation and refunds: <a href="/billing">Billing &amp; Cancellation</a> · <a href="/billing#refunds">Refund Policy</a> · <a href="/terms">Terms of Use</a> · <a href="/privacy">Privacy Policy</a>.</p>
   {selected&&typeof document!=='undefined'&&createPortal(<div className="premium-shell secure-checkout-portal-root">
@@ -81,46 +79,35 @@ export function PremiumPricing({clientId,plans,enabled,yearlyEnabled}:{
     </header>
     <div className="secure-checkout-scroll">
      <section className="secure-checkout-methods" aria-label="Payment method">
-      <h3>Select Payment Method</h3>
-      <div className="secure-checkout-tabs" role="group" aria-label="Select payment gateway">
-       <button type="button" aria-pressed={paymentMethod==='paypal'} onClick={()=>setPaymentMethod('paypal')} className={paymentMethod==='paypal'?'is-active':''}>
-        <span className="secure-checkout-gateway-icon" aria-hidden="true">P</span>
-        <strong>PayPal</strong><small>International · USD</small>
-       </button>
-       <button type="button" aria-pressed={paymentMethod==='phonepe'} onClick={()=>setPaymentMethod('phonepe')} className={paymentMethod==='phonepe'?'is-active':''}>
-        <span className="secure-checkout-gateway-icon secure-checkout-phonepe-icon" aria-hidden="true">पे</span>
-        <strong>PhonePe PG</strong><small>India · INR</small>
-       </button>
+      <h3>Payment provider</h3>
+      <div className="secure-checkout-provider">
+       <span className="secure-checkout-gateway-icon" aria-hidden="true">P</span>
+       <div><strong>PayPal</strong><small>International · USD · Recurring subscription</small></div>
+       <span className="secure-checkout-provider-label">Only payment method</span>
       </div>
-      {paymentMethod==='paypal'?<div className="secure-checkout-method-info" role="status">
-       <strong>PayPal · Active international subscription checkout</strong>
-       <span>USD · {billingPeriod==='monthly'?'Monthly':'Yearly'} recurring billing. Approval happens securely on PayPal.</span>
-      </div>:<div className="secure-checkout-method-info" role="status">
-       <strong>PhonePe PG · India checkout</strong>
-       <span>UPI and card options will be provided by PhonePe after its recurring subscription integration is enabled. Production credentials, merchant approval and verified callbacks are still required. No payment is taken now.</span>
-      </div>}
+      <div className="secure-checkout-method-info" role="status">
+       <strong>{available?'Secure hosted PayPal checkout':'PayPal checkout is not available for this plan'}</strong>
+       <span>Approval takes place on PayPal. Premium activates only after server verification.</span>
+      </div>
      </section>
      <section className="secure-checkout-summary" aria-label="Selected subscription">
       <div className="secure-checkout-summary-head">
        <div><span className="secure-checkout-eyebrow">Selected Plan</span><h3>{selected}</h3><p>{billingPeriod==='monthly'?'Monthly':'Yearly'} billing</p></div>
-       <div className="secure-checkout-price">{paymentMethod==='paypal'?<><strong>${selectedPrice}</strong><small>USD / {periodLabel}</small></>:<><strong>INR</strong><small>Pricing pending</small></>}</div>
+       <div className="secure-checkout-price"><strong>${selectedPrice}</strong><small>USD / {periodLabel}</small></div>
       </div>
-      <p className="secure-checkout-disclosure">{paymentMethod==='paypal'?
-       `PayPal will show the full ${billingPeriod==='monthly'?'monthly':'annual'} charge before you approve recurring billing. You can manage the subscription in your account.`:
-       'PhonePe is not ready to charge yet. INR prices, recurring mandate approval, production keys and payment verification must be configured before checkout can open.'}</p>
-      <p className="secure-checkout-promo">Promo codes are not currently configured. No discount is assumed.</p>
+      <p className="secure-checkout-disclosure">PayPal will show the full {billingPeriod==='monthly'?'monthly':'annual'} charge before you approve recurring billing. You can manage the subscription in your account.</p>
+      <p className="secure-checkout-promo"><a href="/billing#cancellation">Cancellation details</a> · <a href="/billing#refunds">Refund policy</a></p>
      </section>
     </div>
     <div className="secure-checkout-action" aria-label="Single secure payment action">
-      {paymentMethod==='paypal'?(available?
+      {available?
         <PayPalSubscribe key={selected+'-'+billingPeriod} clientId={clientId} planId={planId} tier={selected} billingPeriod={billingPeriod} singleAction/>:
-        <button type="button" className="secure-checkout-primary" disabled>PayPal checkout is not available for this plan</button>):
-       <button type="button" className="secure-checkout-primary" disabled>PhonePe PG · Activation pending</button>}
-      <p className="secure-checkout-note">{paymentMethod==='paypal'?'Secure PayPal approval · No payment is taken until you confirm.':'PhonePe checkout is unavailable until approved. No card or UPI information is collected here.'}</p>
+        <button type="button" className="secure-checkout-primary" disabled>PayPal checkout is not available for this plan</button>}
+      <p className="secure-checkout-note">Secure PayPal approval · No payment is taken until you confirm.</p>
     </div>
    </section>
   </div></div>,document.body)}
-  <div className="pricing-trust"><span>✓ Live PayPal subscriptions</span><span>✓ PhonePe PG India option prepared — pending activation</span><span>✓ Server-verified recurring billing only</span></div>
+  <div className="pricing-trust"><span>✓ PayPal hosted checkout</span><span>✓ Manage renewal from your account</span><span>✓ Server-verified recurring billing only</span></div>
   <p className="small-note mt-6 text-center">Free usage: 3 shared tool runs per UTC day across all 60 utility tools and 14 Studio workspaces. Free users can preview an upscale, but high-resolution downloads require an eligible active paid plan. Each preview operation counts toward daily usage. New Premium: 1,500 daily runs. Existing legacy subscribers retain their original allowances and billing. Allowances reset at 00:00 UTC. Premium Batch Text Analyzer: 150 texts per request. Guests have a per-browser counter. Signed-in usage can sync across devices after server-side account quotas are enabled. Voice AI has a separate UTC monthly allowance, 90 seconds per request (Premium recordings split into requests, up to 5 minutes) and daily site capacity; attempted provider calls count. Social Gemini AI preview is separately capped at 3 per signed-in user and 30 site-wide daily, not a paid AI entitlement. Local-only processing cannot be fully abuse-proof.</p>
  </section>;
 }
