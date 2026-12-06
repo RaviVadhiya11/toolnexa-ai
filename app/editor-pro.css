@@ -50,3 +50,8 @@ html.prism-bento .editor-background-presets .editor-bg-preset{display:grid;gap:4
 .editor-bg-swatch.white{background:white}.editor-bg-swatch.gradient{background:linear-gradient(135deg,#b18ae9,#fff)}
 @media(max-width:1150px){html.prism-bento .editor-pro-suite .editor-pro-grid{grid-template-columns:minmax(0,1.3fr) minmax(260px,.8fr);grid-template-areas:"preview controls" "preview exports"}}
 @media(max-width:760px){html.prism-bento .editor-pro-suite .editor-pro-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "controls" "exports"}html.prism-bento .editor-pro-grid>.suite-canvas{position:static} .editor-file-list small{display:none}.editor-route-tabs{gap:6px}.editor-route-tabs a{font-size:11px}}
+
+.editor-pdf-preview{border:1px solid var(--border);border-radius:12px;margin:10px 0;overflow:hidden;background:var(--panel);display:grid;justify-items:center;padding:10px;gap:8px;color:var(--text)}
+.editor-pdf-toolbar{display:flex;align-items:center;gap:7px;width:100%;font-size:12px}.editor-pdf-toolbar span{flex:1}.editor-pdf-toolbar button{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text)}.editor-pdf-toolbar button:disabled{opacity:.35}.editor-pdf-preview canvas{max-width:100%;height:auto;box-shadow:0 4px 14px #0002}.editor-pdf-preview p{font-size:12px;color:var(--muted);padding:9px;text-align:center}
+
+.editor-processing-fieldset{min-width:0;padding:0;margin:0;border:0}.editor-processing-fieldset:disabled{opacity:.7}

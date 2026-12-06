@@ -294,6 +294,7 @@ export function StudioImageSuite({mode}:{mode:Mode}){
     <h2>Editor controls</h2>
     <div className="editor-step-note">1 · Upload &amp; process<br/>2 · Refine the result<br/>3 · Export your image</div>
     <h2>Processing settings</h2>
+    <fieldset disabled={working} className="editor-processing-fieldset">
     {mode==='background'?<>
      <label htmlFor="bg-mode">Removal method</label>
      <select id="bg-mode" value={algorithm} onChange={e=>setAlgorithm(e.target.value as 'ai'|'solid')}>
@@ -358,6 +359,7 @@ export function StudioImageSuite({mode}:{mode:Mode}){
       </select>
       <p className="studio-note">This tool applies photo-processing filters. It does not automatically infer historically accurate clothing or skin colours.</p>
     </>}
+    </fieldset>
     <button type="button" disabled={working||!fileName} onClick={()=>void process()}>{working?'Processing…':NAMES[mode].button}</button>
    </div>
    <div className="studio-panel suite-canvas">
@@ -370,11 +372,11 @@ export function StudioImageSuite({mode}:{mode:Mode}){
       comparisonUrl={mode==='background'?upscaledPreview||composedUrl:undefined}
       editor={mode==='background'&&resultUrl&&!upscaledPreview?<canvas ref={mountBgCanvas} className="studio-bg-edit-canvas"
         style={{touchAction:'none'}} onPointerDown={e=>{if(working||bgSize!==100||bgOffsetX!==0||bgOffsetY!==0)return;recordBG();bgDrawing.current=true;e.currentTarget.setPointerCapture(e.pointerId);paintBG(e)}}
-        onPointerMove={e=>{if(bgDrawing.current)paintBG(e)}}
+        onPointerMove={e=>{if(bgDrawing.current&&!working)paintBG(e)}}
         onPointerUp={finishBgBrush} onPointerCancel={finishBgBrush}/>:
        mode==='retouch'&&!resultUrl&&fileName?<canvas ref={mountPaintCanvas} className="suite-brush-canvas" style={{touchAction:'none'}}
         onPointerDown={e=>{if(working)return;recordMask();drawing.current=true;e.currentTarget.setPointerCapture(e.pointerId);point(e)}}
-        onPointerMove={e=>{if(drawing.current)point(e)}}
+        onPointerMove={e=>{if(drawing.current&&!working)point(e)}}
         onPointerUp={()=>{drawing.current=false}} onPointerCancel={()=>{drawing.current=false}}/>:undefined}/>
     <p className="studio-note">{fileName||'JPG, PNG or WebP · up to 12 MB · on-device processing.'}</p>
     <p className="studio-message" role="status">{status}</p>
