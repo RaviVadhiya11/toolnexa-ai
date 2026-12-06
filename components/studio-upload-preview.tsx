@@ -5,12 +5,12 @@ type Props={
  id:string;accept:string;name?:string;sourceUrl?:string;outputUrl?:string;
  onFile:(file:File)=>void|Promise<void>;hint?:string;
  beforeLabel?:string;afterLabel?:string;transparent?:boolean;
- editor?:ReactNode;busy?:boolean;onReset?:()=>void;
+ editor?:ReactNode;busy?:boolean;onReset?:()=>void;comparisonUrl?:string;
 };
 export function StudioUploadPreview({
  id,accept,name='',sourceUrl='',outputUrl='',onFile,
  hint='JPG · PNG · WebP',beforeLabel='Original',afterLabel='Edited',
- transparent=false,editor,busy=false,onReset
+ transparent=false,editor,busy=false,onReset,comparisonUrl
 }:Props){
  const [compare,setCompare]=useState(false);
  const [holdOriginal,setHoldOriginal]=useState(false);
@@ -20,9 +20,10 @@ export function StudioUploadPreview({
  const [mat,setMat]=useState<Mat>('checker');
  const [dragging,setDragging]=useState(false);
  const hasSource=!!sourceUrl,hasOutput=!!outputUrl;
+ const displayOutput=comparisonUrl||outputUrl;
  useEffect(()=>{setCompare(false);setHoldOriginal(false);setSplit(false);setSplitAt(50);setZoom(100)},[sourceUrl]);
  function select(file?:File){
-  if(!file)return;
+  if(!file||busy)return;
   setCompare(false);setHoldOriginal(false);setSplit(false);setZoom(100);
   void onFile(file);
  }
@@ -43,7 +44,7 @@ export function StudioUploadPreview({
  return <div className={'studio-inline-upload studio-premium-preview'+(dragging?' dragging':'')}
    onDragOver={event=>{event.preventDefault();setDragging(true)}}
    onDragLeave={event=>{event.preventDefault();setDragging(false)}} onDrop={drop}>
-  <input type="file" id={id} className="studio-inline-file" accept={accept} onChange={chosen}/>
+  <input type="file" id={id} className="studio-inline-file" accept={accept} disabled={busy} onChange={chosen}/>
   {hasSource?<div className="studio-inline-editor">
    <div className="studio-inline-toolbar">
     <span className="studio-inline-filename" title={name}>{name||'Uploaded image'}</span>
@@ -67,7 +68,7 @@ export function StudioUploadPreview({
      <button type="button" className="studio-inline-action" aria-label="Zoom in" onClick={()=>setZoom(z=>Math.min(250,z+25))}>＋</button>
      <button type="button" className="studio-inline-action" aria-label="Fit image" onClick={()=>setZoom(100)}>{zoom}%</button>
      <button type="button" className="studio-inline-action" aria-label="Zoom out" onClick={()=>setZoom(z=>Math.max(100,z-25))}>－</button>
-     {onReset&&<button type="button" className="studio-inline-action" onClick={()=>{setCompare(false);setSplit(false);setZoom(100);onReset()}}>Reset</button>}
+     {onReset&&<button type="button" className="studio-inline-action" disabled={busy} onClick={()=>{setCompare(false);setSplit(false);setZoom(100);onReset()}}>Reset</button>}
     </div>
    </div>
    <div className="studio-preview-options">
@@ -85,7 +86,7 @@ export function StudioUploadPreview({
     {busy&&<div className="studio-inline-busy" role="status">Processing image…</div>}
     {split&&hasOutput?<div className="studio-inline-split">
      <img src={sourceUrl} alt={beforeLabel} className="studio-inline-art"/>
-     <img src={outputUrl} alt={afterLabel} className="studio-inline-art studio-inline-split-top"
+     <img src={displayOutput} alt={afterLabel} className="studio-inline-art studio-inline-split-top"
       style={{clipPath:'inset(0 '+(100-splitAt)+'% 0 0)'}}/>
      <div className="studio-inline-split-line" style={{left:splitAt+'%'}} aria-hidden="true"><span>◀ ▶</span></div>
      <input type="range" className="studio-inline-split-slider" min={0} max={100}

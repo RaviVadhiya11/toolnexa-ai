@@ -1,4 +1,6 @@
 'use client';
+import {EditorFilePicker} from '@/components/editor-file-picker';
+import {EditorResultPreview} from '@/components/editor-result-preview';
 import {ToolUploadPreview} from '@/components/tool-upload-preview';
 import {useEffect,useState} from 'react';
 import {withPaidDownload,showDownloadGate} from '@/lib/download-access';
@@ -335,8 +337,7 @@ export function AdvancedToolRunner({tool}:{tool:Tool}){
     <div className="tool-editor-header"><p className="tool-workspace-kicker">ADVANCED WORKSPACE</p><h2>{tool.title}</h2><p>{tool.description}.</p></div>
     {HELP[slug]&&<p className="small-note mb-5">{HELP[slug]}</p>}
     {fileNeeded&&<div className="tool-field"><label htmlFor="advanced-file">Choose {pdf?'a PDF':hashFile?'a file':'an image'}</label>
-     <input id="advanced-file" className="field tool-file-input" type="file" accept={hashFile?undefined:pdf?".pdf,application/pdf":"image/png,image/jpeg,image/webp,image/gif,image/bmp"}
-      onChange={e=>setFile(e.target.files?.[0]||null)}/>
+     <EditorFilePicker id="advanced-file" accept={hashFile?undefined:pdf?".pdf,application/pdf":"image/png,image/jpeg,image/webp,image/gif,image/bmp"} files={file?[file]:[]} busy={working} onFiles={next=>{setFile(next[0]||null);setResult('');setLast(null);setFailed(false);setThumbnail('')}}/>
      {file&&<ToolUploadPreview files={[file]}/>}
      <p className="small-note">{file?file.name+' · '+Math.round(file.size/1024)+' KB':'Files stay in your browser for processing (25 MB maximum).'}</p>
     </div>}
@@ -423,6 +424,7 @@ export function AdvancedToolRunner({tool}:{tool:Tool}){
       <div className="tool-empty-result"><span aria-hidden="true">✦</span><p>Configure your input and run the tool to see results.</p></div>}
     {(copyError!==''||Boolean(copiedItem&&socialOutput))&&<p className="social-copy-feedback" role="status" aria-live="polite">{copyError||'Copied to clipboard.'}</p>}
     {thumbnail&&<img src={thumbnail} alt="Available YouTube video thumbnail preview" width={460} height={260} style={{maxWidth:'100%',height:'auto',borderRadius:12,marginTop:16}}/>}
+    {last&&<EditorResultPreview blob={last.blob} name={last.name}/>}
     {last&&<div className="tool-output-actions"><button type="button" className="button outline" onClick={()=>void withPaidDownload({slug,feature:tool.title+' file download'},()=>download(last.blob,last.name))}>Download again</button>
       <span className="small-note">{last.name} · {(last.blob.size/1024/1024).toFixed(2)} MB</span></div>}
     {result&&!failed&&!last&&!socialOutput&&<CopyableResultRows text={result} slug={slug}/>}

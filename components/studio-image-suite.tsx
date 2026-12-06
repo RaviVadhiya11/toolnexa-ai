@@ -32,6 +32,7 @@ export function StudioImageSuite({mode}:{mode:Mode}){
  const [fileName,setFileName]=useState('');
  const [originalUrl,setOriginalUrl]=useState('');
  const [resultUrl,setResultUrl]=useState('');
+ const [composedUrl,setComposedUrl]=useState('');
  const [upscaledPreview,setUpscaledPreview]=useState('');
  const [dims,setDims]=useState({w:800,h:600});
  const [status,setStatus]=useState('Upload JPG, PNG or WebP to begin.');
@@ -142,12 +143,18 @@ export function StudioImageSuite({mode}:{mode:Mode}){
   return mode==='background'?composeBackground(resultRef.current,bgOptions):resultRef.current;
  }
  useEffect(()=>{
-  if(mode!=='background'||!resultRef.current||!resultUrl||!bgCanvas.current)return;
-  const preview=bgCanvas.current,composed=composeBackground(resultRef.current,bgOptions);
-  preview.width=composed.width;preview.height=composed.height;
-  preview.getContext('2d')?.drawImage(composed,0,0);
+  if(mode!=='background'||!resultRef.current||!resultUrl){setComposedUrl('');return;}
+  const composed=composeBackground(resultRef.current,bgOptions);
+  const preview=bgCanvas.current;
+  if(preview){preview.width=composed.width;preview.height=composed.height;preview.getContext('2d')?.drawImage(composed,0,0);}
+  setComposedUrl(composed.toDataURL('image/png'));
   composed.width=0;composed.height=0;
  },[mode,resultUrl,bgFill,bgColor,bgSize,bgOffsetX,bgOffsetY,bgShadow,bgShadowStrength,bgPhotoUrl]);
+ function mountBgCanvas(node:HTMLCanvasElement|null){
+  bgCanvas.current=node;
+  if(node&&resultRef.current){const composed=composeBackground(resultRef.current,bgOptions);node.width=composed.width;node.height=composed.height;node.getContext('2d')?.drawImage(composed,0,0);composed.width=0;composed.height=0;}
+ }
+ function mountPaintCanvas(node:HTMLCanvasElement|null){paintRef.current=node;if(node)refreshMaskCanvas();}
  function paintBG(event:ReactPointerEvent<HTMLCanvasElement>){
   if(!resultRef.current||!sourceRef.current)return;
   if(bgSize!==100||bgOffsetX!==0||bgOffsetY!==0){
@@ -177,12 +184,10 @@ export function StudioImageSuite({mode}:{mode:Mode}){
  }
  useEffect(()=>{
   if(mode!=='retouch'||!sourceRef.current||!paintRef.current)return;
-  const canvas=paintRef.current,source=sourceRef.current;
-  canvas.width=source.width;canvas.height=source.height;
-  canvas.getContext('2d')?.drawImage(source,0,0);
+  refreshMaskCanvas();
  },[fileName,mode,dims,resultUrl]);
  async function upload(file?:File){
-  if(!file)return;
+  if(!file||working)return;
   setWorking(true);setStatus('Opening image…');
   try{
    const img=await readImage(file);
@@ -222,6 +227,7 @@ export function StudioImageSuite({mode}:{mode:Mode}){
   setStatus('Selection cleared. Paint a new small area.');
  }
  async function process(){
+  if(working)return;
   if(!sourceRef.current){setStatus('Choose an image first.');return}
   setWorking(true);setStatus('Processing local image…');
   try{
@@ -268,6 +274,7 @@ export function StudioImageSuite({mode}:{mode:Mode}){
   finally{setWorking(false)}
  }
  async function hd(){
+  if(working||!resultRef.current){setStatus('Process an image first.');return;}
   await premium.run(async()=>{
   if(!resultRef.current){setStatus('Process an image first.');return}
   
@@ -279,27 +286,15 @@ export function StudioImageSuite({mode}:{mode:Mode}){
   finally{setWorking(false)}
   });
  }
- return <section className="suite-workspace">
+ return <section className="suite-workspace editor-pro-suite">
   <header className="suite-head"><span className="studio-eyebrow">IMAGE & VECTOR SUITE · PHOTO EDITING</span>
    <h1>{NAMES[mode].name}</h1><p>{NAMES[mode].subtitle}</p></header>
-  <div className="suite-editor-grid">
+  <div className="suite-editor-grid editor-pro-grid">
    <div className="studio-panel suite-controls">
-    <h2>1. Upload &amp; Preview</h2>
-    <StudioUploadPreview id={'suite-upload-'+mode} accept="image/png,image/jpeg,image/webp"
-      name={fileName} sourceUrl={originalUrl} outputUrl={upscaledPreview||(mode==='retouch'?resultUrl||originalUrl:resultUrl)}
-      onFile={upload} busy={working} transparent={mode==='background'&&bgFill==='transparent'}
-      beforeLabel="Original" afterLabel={mode==='background'?'Background removed':mode==='retouch'?'Retouched':'Restored'}
-      onReset={resetPreview}
-      editor={mode==='background'&&resultUrl&&!upscaledPreview?<canvas ref={bgCanvas} className="studio-bg-edit-canvas"
-        style={{touchAction:'none'}} onPointerDown={e=>{recordBG();bgDrawing.current=true;e.currentTarget.setPointerCapture(e.pointerId);paintBG(e)}}
-        onPointerMove={e=>{if(bgDrawing.current)paintBG(e)}}
-        onPointerUp={finishBgBrush} onPointerCancel={finishBgBrush}/>:
-       mode==='retouch'&&!resultUrl&&fileName?<canvas ref={paintRef} className="suite-brush-canvas" style={{touchAction:'none'}}
-        onPointerDown={e=>{recordMask();drawing.current=true;e.currentTarget.setPointerCapture(e.pointerId);point(e)}}
-        onPointerMove={e=>{if(drawing.current)point(e)}}
-        onPointerUp={()=>{drawing.current=false}} onPointerCancel={()=>{drawing.current=false}}/>:undefined}/>
-    <p className="studio-note">{fileName||'JPG, PNG or WebP · up to 12 MB · on-device processing.'}</p>
-    <h2>2. Settings</h2>
+    <h2>Editor controls</h2>
+    <div className="editor-step-note">1 · Upload &amp; process<br/>2 · Refine the result<br/>3 · Export your image</div>
+    <h2>Processing settings</h2>
+    <fieldset disabled={working} className="editor-processing-fieldset">
     {mode==='background'?<>
      <label htmlFor="bg-mode">Removal method</label>
      <select id="bg-mode" value={algorithm} onChange={e=>setAlgorithm(e.target.value as 'ai'|'solid')}>
@@ -312,7 +307,7 @@ export function StudioImageSuite({mode}:{mode:Mode}){
      <p className="studio-note">AI mode downloads an open-source U²-Netp model on first use; solid-background removal works offline. Your pixels stay in the browser.</p>
      {resultUrl&&<>
       <h2>3. Refine &amp; Change Background</h2>
-      <p className="studio-note">Brush directly on the image in the upload box. Erase removes leftover background; Restore recovers subject details. Undo/Redo tracks your last 12 strokes.</p>
+      <p className="studio-note">Brush directly on the large live canvas. Erase removes leftover background; Restore recovers subject details. Undo/Redo tracks your last 12 strokes.</p>
       <div className="suite-pair">
        <button type="button" className="studio-secondary" disabled={!history.undo} onClick={()=>travelBG('undo')}>↶ Undo</button>
        <button type="button" className="studio-secondary" disabled={!history.redo} onClick={()=>travelBG('redo')}>↷ Redo</button>
@@ -323,6 +318,7 @@ export function StudioImageSuite({mode}:{mode:Mode}){
       </div>
       <label>Refine brush {bgBrushSize}px<input type="range" min="4" max="65" value={bgBrushSize} onChange={e=>setBgBrushSize(+e.target.value)}/></label>
       <label htmlFor="bg-fill">New background</label>
+      <div className="editor-background-presets" role="group" aria-label="Quick background choices">{(['transparent','white','color','gradient'] as const).map(fill=><button key={fill} type="button" aria-pressed={bgFill===fill} className={'editor-bg-preset '+(bgFill===fill?'suite-selected':'studio-secondary')} onClick={()=>setBgFill(fill)}><span className={'editor-bg-swatch '+fill} style={fill==='color'?{background:bgColor}:undefined}/>{fill}</button>)}</div>
       <select id="bg-fill" value={bgFill} onChange={e=>setBgFill(e.target.value as BgFill)}>
        <option value="transparent">Transparent PNG</option>
        <option value="white">Clean White</option>
@@ -339,7 +335,7 @@ export function StudioImageSuite({mode}:{mode:Mode}){
       <label>Vertical position {bgOffsetY}%<input type="range" min="-40" max="40" value={bgOffsetY} onChange={e=>setBgOffsetY(+e.target.value)}/></label>
       <label className="studio-bg-checkbox"><input type="checkbox" checked={bgShadow} onChange={e=>setBgShadow(e.target.checked)}/> Soft subject shadow</label>
       {bgShadow&&<label>Shadow intensity {bgShadowStrength}%<input type="range" min="15" max="100" value={bgShadowStrength} onChange={e=>setBgShadowStrength(+e.target.value)}/></label>}
-      <p className="studio-note">To brush-refine, return size to 100% and both positions to 0. Colors, background and shadow appear immediately in the upload preview.</p>
+      <p className="studio-note">To brush-refine, return size to 100% and both positions to 0. Colors, background and shadow appear immediately in the live canvas.</p>
      </>}
     </>:mode==='retouch'?<>
       <label>Healing brush size {brush}px<input type="range" min="5" max="65" value={brush} onChange={e=>setBrush(+e.target.value)}/></label>
@@ -363,33 +359,38 @@ export function StudioImageSuite({mode}:{mode:Mode}){
       </select>
       <p className="studio-note">This tool applies photo-processing filters. It does not automatically infer historically accurate clothing or skin colours.</p>
     </>}
+    </fieldset>
     <button type="button" disabled={working||!fileName} onClick={()=>void process()}>{working?'Processing…':NAMES[mode].button}</button>
    </div>
    <div className="studio-panel suite-canvas">
-    <div className="studio-work-top"><strong>Additional comparison</strong><span>{dims.w}×{dims.h} px working image</span></div>
-    <div className="suite-before-after">
-     <div className="suite-preview"><strong>Before · Original</strong>
-      <div className="suite-artboard">{originalUrl?<img src={originalUrl} alt="Original photo"/>:<p>Upload an image</p>}</div>
-     </div>
-     <div className="suite-preview"><strong>{mode==='retouch'&&!resultUrl?'Paint Mask / After':'After · Processed'}</strong>
-      <div className={'suite-artboard '+(mode==='background'?'suite-checker':'')}>
-       {mode==='retouch'&&fileName&&!resultUrl?<img src={originalUrl} alt="Original image — paint on the upload preview above"/>:
-        resultUrl?<img src={resultUrl} alt="Processed image"/>:<p>{fileName?'Select Process to see results':'Your output appears here'}</p>}
-      </div>
-     </div>
-    </div>
+    <div className="editor-canvas-heading"><h2>Live canvas</h2><span>{fileName?dims.w+" × "+dims.h+" px":"Upload to begin"}</span></div>
+    <StudioUploadPreview id={'suite-upload-'+mode} accept="image/png,image/jpeg,image/webp"
+      name={fileName} sourceUrl={originalUrl} outputUrl={upscaledPreview||(mode==='retouch'?resultUrl||originalUrl:resultUrl)}
+      onFile={upload} busy={working} transparent={mode==='background'&&bgFill==='transparent'}
+      beforeLabel="Original" afterLabel={mode==='background'?'Background removed':mode==='retouch'?'Retouched':'Restored'}
+      onReset={resetPreview}
+      comparisonUrl={mode==='background'?upscaledPreview||composedUrl:undefined}
+      editor={mode==='background'&&resultUrl&&!upscaledPreview?<canvas ref={mountBgCanvas} className="studio-bg-edit-canvas"
+        style={{touchAction:'none'}} onPointerDown={e=>{if(working||bgSize!==100||bgOffsetX!==0||bgOffsetY!==0)return;recordBG();bgDrawing.current=true;e.currentTarget.setPointerCapture(e.pointerId);paintBG(e)}}
+        onPointerMove={e=>{if(bgDrawing.current&&!working)paintBG(e)}}
+        onPointerUp={finishBgBrush} onPointerCancel={finishBgBrush}/>:
+       mode==='retouch'&&!resultUrl&&fileName?<canvas ref={mountPaintCanvas} className="suite-brush-canvas" style={{touchAction:'none'}}
+        onPointerDown={e=>{if(working)return;recordMask();drawing.current=true;e.currentTarget.setPointerCapture(e.pointerId);point(e)}}
+        onPointerMove={e=>{if(drawing.current&&!working)point(e)}}
+        onPointerUp={()=>{drawing.current=false}} onPointerCancel={()=>{drawing.current=false}}/>:undefined}/>
+    <p className="studio-note">{fileName||'JPG, PNG or WebP · up to 12 MB · on-device processing.'}</p>
     <p className="studio-message" role="status">{status}</p>
    </div>
    <div className="studio-panel suite-advanced">
-    <h2>4. Download</h2><StudioQuotaNotice/>
-    <div className="studio-plan"><span>STANDARD</span><strong>Free PNG / JPG</strong><p>Download the processed image at working resolution.</p></div>
+    <h2>Export image</h2><StudioQuotaNotice/>
+    <div className="studio-plan"><span>STANDARD</span><strong>Standard PNG / JPG</strong><p>Export at working resolution with verified subscription access.</p></div>
     <button type="button" disabled={!resultUrl||working} onClick={()=>void standard('png')}>Download PNG</button>
     <button className="studio-secondary" type="button" disabled={!resultUrl||working} onClick={()=>void standard('jpeg')}>Download JPG</button>
     <div className="studio-plan studio-pro"><span>PRO / PREMIUM / MAX</span><strong>HD 2× or 4× Export</strong>
      <p>{mode==='background'?'Transparent PNG (with alpha)':'High-quality JPEG'} on a verified paid plan.</p></div>
     <label htmlFor="suite-hd-scale">Resolution</label>
     <select id="suite-hd-scale" value={scale} onChange={e=>setScale(Number(e.target.value) as 2|4)}><option value={2}>2× HD</option><option value={4}>4× HD</option></select>
-    <button type="button" className="studio-hd studio-premium-download" disabled={working||premium.checking}
+    <button type="button" className="studio-hd studio-premium-download" disabled={!resultUrl||working||premium.checking}
       onClick={()=>void hd()}>{premium.checking?'Checking subscription…':'🔒 Download Pro HD · Unlock'}</button>
     {premium.error&&<p className="studio-note" role="status">{premium.error}</p>}
     {premium.modal}

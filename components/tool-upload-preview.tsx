@@ -1,4 +1,5 @@
 'use client';
+import {EditorPdfPreview} from '@/components/editor-pdf-preview';
 import {useEffect,useState} from 'react';
 import {FileText,Image as ImageIcon,Files} from 'lucide-react';
 
@@ -31,6 +32,7 @@ export function ToolUploadPreview({files}:{files:File[]}){
     <span>{urls[i]?'✓ Image ready to process':'✓ File selected'}</span>
    </span>
   </div>)}
+  {files[0]&&(files[0].type==='application/pdf'||files[0].name.toLowerCase().endsWith('.pdf'))&&<EditorPdfPreview blob={files[0]}/>}
   {files.length>4&&<p className="small-note">+{files.length-4} more local files selected</p>}
  </div>;
 }

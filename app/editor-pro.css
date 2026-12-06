@@ -1,0 +1,57 @@
+/* Creator Editor Pro — common upgrade for all catalogue and Studio routes. */
+.editor-tool-route,.editor-studio-route{min-width:0;max-width:100%}
+.editor-route-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 16px}
+.editor-route-tabs a{display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--text);font-size:12px;font-weight:700}
+.editor-route-tabs a.editor-route-highlight{background:#7337c9;color:white;border-color:#7337c9}
+html.prism-bento .editor-tool-route .tool-workspace,html.prism-bento .editor-studio-route .suite-workspace{border-radius:20px;min-width:0}
+html.prism-bento.light .editor-tool-route :is(.tool-editor,.tool-output,.tool-workspace){background:#fff!important;color:var(--text);border-color:var(--border)}
+html.prism-bento.light .editor-tool-route .tool-output{background:#faf7ff!important}
+html.prism-bento.light .editor-tool-route :is(.tool-workspace-kicker,.tool-workspace-free){color:#6230a9}
+.editor-drop{position:relative;display:grid;justify-items:center;gap:9px;border:2px dashed #bda4e5;border-radius:16px;padding:23px 12px;background:var(--panel);text-align:center;min-width:0;color:var(--text)}
+.editor-drop.is-dragging{outline:3px solid #aa83ec;background:#efe5ff;color:#301a55}
+.editor-drop>svg{color:#8750d6}
+.editor-drop label{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;padding:9px 18px;background:#7337c9;color:#fff!important;font-weight:800;cursor:pointer;margin:0!important}
+.editor-drop input{width:1px;height:1px;position:absolute;opacity:0;left:50%;bottom:8px}
+.editor-drop:focus-within{outline:2px solid #7337c9;outline-offset:3px}
+.editor-drop small,.editor-file-list small{font-size:11px;color:var(--muted)}
+.editor-picker-error{color:#b42318;font-size:12px;margin:8px 0}
+.editor-file-list{list-style:none;padding:0;margin:10px 0;display:grid;gap:7px}
+.editor-file-list li{display:flex;align-items:center;gap:6px;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--panel);min-width:0}
+.editor-file-list li>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.editor-file-list li>svg{flex-shrink:0;color:var(--accent)}
+.editor-file-list button{display:grid;place-items:center;flex-shrink:0;width:29px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text)}
+.editor-file-list button:disabled{opacity:.35}
+.editor-result-preview{border:1px solid var(--border);border-radius:14px;background:var(--panel);overflow:hidden;margin:12px 0}
+.editor-result-head{display:flex;justify-content:space-between;gap:10px;padding:11px 13px;font-size:13px}
+.editor-result-head small{color:var(--muted)}
+.editor-result-image{display:grid;place-items:center;min-height:170px;max-height:440px;padding:12px;background:repeating-conic-gradient(#e4e0e9 0% 25%,#fff 0% 50%) 0/20px 20px}
+.editor-result-image img{max-width:100%;max-height:400px;object-fit:contain}
+.editor-result-meta{display:grid;justify-items:center;gap:7px;text-align:center;padding:22px;overflow-wrap:anywhere;color:var(--text)}
+.editor-result-meta small{color:var(--muted)}
+html.prism-bento .editor-pro-suite .editor-pro-grid{display:grid;grid-template-columns:minmax(210px,.75fr) minmax(0,1.85fr) minmax(220px,.8fr);grid-template-areas:"controls preview exports";align-items:start;gap:14px}
+html.prism-bento .editor-pro-grid>.suite-canvas{grid-area:preview;grid-row:auto;grid-column:auto;position:sticky;top:82px;min-width:0}
+html.prism-bento .editor-pro-grid>.suite-controls{grid-area:controls;grid-row:auto;grid-column:auto;min-width:0}
+html.prism-bento .editor-pro-grid>.suite-advanced{grid-area:exports;grid-row:auto;grid-column:auto;min-width:0}
+.editor-canvas-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.editor-canvas-heading h2{margin:0;font-size:17px}
+.editor-canvas-heading span{font-size:11px;color:var(--muted)}
+.editor-step-note{font-size:12px;line-height:1.8;color:var(--muted);padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:13px}
+html.prism-bento .editor-pro-grid .studio-inline-stage{min-height:clamp(240px,37vw,560px)}
+html.prism-bento .editor-pro-grid .studio-inline-empty{min-height:clamp(220px,32vw,470px)}
+html.prism-bento .editor-pro-grid .studio-inline-custom canvas{max-width:100%;height:auto;object-fit:contain}
+html.prism-bento.light .editor-studio-route :is(.studio-inline-upload,.studio-inline-editor,.studio-inline-toolbar,.studio-preview-options){background:#fff!important;color:var(--text);border-color:var(--border)}
+html.prism-bento.light .editor-studio-route :is(.studio-inline-action,.studio-preview-options select){background:#f5efff!important;color:#542591!important;border-color:#d8c7f0!important}
+html.prism-bento.light .editor-studio-route :is(.studio-inline-empty,.studio-premium-drop){background:#faf6ff!important;color:#38254f!important;border-color:#bc9ee8!important}
+html.prism-bento.light .editor-studio-route :is(.studio-inline-hint,.studio-inline-empty small,.studio-inline-filename){color:var(--muted)}
+.editor-background-presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+html.prism-bento .editor-background-presets .editor-bg-preset{display:grid;gap:4px;justify-items:center;text-transform:capitalize;font-size:11px;min-width:0;margin:0;padding:7px}
+.editor-bg-swatch{width:34px;height:24px;border-radius:6px;border:1px solid #b9a6d5}
+.editor-bg-swatch.transparent{background:repeating-conic-gradient(#cfcbd7 0% 25%,white 0% 50%) 0/12px 12px}
+.editor-bg-swatch.white{background:white}.editor-bg-swatch.gradient{background:linear-gradient(135deg,#b18ae9,#fff)}
+@media(max-width:1150px){html.prism-bento .editor-pro-suite .editor-pro-grid{grid-template-columns:minmax(0,1.3fr) minmax(260px,.8fr);grid-template-areas:"preview controls" "preview exports"}}
+@media(max-width:760px){html.prism-bento .editor-pro-suite .editor-pro-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "controls" "exports"}html.prism-bento .editor-pro-grid>.suite-canvas{position:static} .editor-file-list small{display:none}.editor-route-tabs{gap:6px}.editor-route-tabs a{font-size:11px}}
+
+.editor-pdf-preview{border:1px solid var(--border);border-radius:12px;margin:10px 0;overflow:hidden;background:var(--panel);display:grid;justify-items:center;padding:10px;gap:8px;color:var(--text)}
+.editor-pdf-toolbar{display:flex;align-items:center;gap:7px;width:100%;font-size:12px}.editor-pdf-toolbar span{flex:1}.editor-pdf-toolbar button{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text)}.editor-pdf-toolbar button:disabled{opacity:.35}.editor-pdf-preview canvas{max-width:100%;height:auto;box-shadow:0 4px 14px #0002}.editor-pdf-preview p{font-size:12px;color:var(--muted);padding:9px;text-align:center}
+
+.editor-processing-fieldset{min-width:0;padding:0;margin:0;border:0}.editor-processing-fieldset:disabled{opacity:.7}
