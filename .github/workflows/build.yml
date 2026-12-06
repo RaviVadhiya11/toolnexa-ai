@@ -16,3 +16,5 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build website
         run: npm run build
+      - name: Smoke test all public tool routes
+        run: node scripts/smoke-tool-routes.mjs
