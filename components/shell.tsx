@@ -56,7 +56,7 @@ export function Shell({children}:{children:React.ReactNode}){
     <Link href="/" className="brand premium-brand"><span className="brand-icon"><Sparkles size={22}/></span><span>ToolNexa <em>AI</em></span></Link>
     <button ref={drawerClose} type="button" className="mobile-sidebar-close" aria-label="Close workspace menu" onClick={()=>setMenuOpen(false)}><X size={20}/></button>
    </div>
-   <p className="premium-sidebar-label">CLOUD STUDIO · WORKSPACE</p>
+   <p className="premium-sidebar-label">PRISM BENTO · WORKSPACE</p>
    <form className="flagship-drawer-search" role="search" onSubmit={findTools}>
     <label htmlFor="flagship-drawer-query">Find a tool</label>
     <div><input id="flagship-drawer-query" className="search" type="search" value={drawerSearch}

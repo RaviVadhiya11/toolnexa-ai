@@ -3,7 +3,7 @@ import {SUPPORT_EMAIL} from '@/lib/contact';
 import {CANONICAL_SITE_URL} from '@/lib/site-url';
 import './globals.css';
 import './neon-glass-3d.css';
-import './cloud-studio.css';
+import './prism-bento.css';
 import {Shell} from '@/components/shell';
 import {SeoJsonLd} from '@/components/seo-json-ld';
 
@@ -35,7 +35,7 @@ export const metadata:Metadata={
  },
  twitter:{card:'summary',title:'ToolNexa AI — 60 Utility Tools + 14 Studio Workspaces',description:'Fast, browser-based PDF, Image, Text and Developer utilities.'}
 };
-export const viewport:Viewport={width:'device-width',initialScale:1,themeColor:'#f5f8fc'};
+export const viewport:Viewport={width:'device-width',initialScale:1,themeColor:'#f5f1fb'};
 export default function RootLayout({children}:{children:React.ReactNode}){
- return <html lang="en" className="light cloud-studio" suppressHydrationWarning><body><SeoJsonLd data={siteSchema}/><Shell>{children}</Shell></body></html>;
+ return <html lang="en" className="light prism-bento" suppressHydrationWarning><body><SeoJsonLd data={siteSchema}/><Shell>{children}</Shell></body></html>;
 }
