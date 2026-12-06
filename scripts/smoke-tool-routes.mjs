@@ -15,14 +15,29 @@ let logs='';
 for(const stream of [server.stdout,server.stderr])stream.on('data',chunk=>{logs=(logs+chunk.toString()).slice(-12000);});
 let spawnError;
 server.on('error',error=>{spawnError=error;});
+const expectedAliases=new Map([['/studio/career','/tools/resume-builder']]);
 async function check(path){
  const response=await fetch(origin+path,{redirect:'manual',signal:AbortSignal.timeout(30000)});
+ const expected=expectedAliases.get(path);
+ if(expected && [301,302,303,307,308].includes(response.status)){
+  const location=response.headers.get('location');
+  assert.ok(location,path+' missing redirect location');
+  assert.equal(new URL(location,origin).href,origin+expected,path+' wrong redirect destination');
+  await response.body?.cancel();
+  return check(expected);
+ }
  assert.equal(response.status,200,path+' returned '+response.status);
  assert.match(response.headers.get('content-type')||'',/text\/html/i,path+' did not return HTML');
  const html=await response.text();
  assert.match(html,/<\/html>/i,path+' incomplete document');
  assert.ok(!html.includes('NEXT_HTTP_ERROR_FALLBACK;404'),path+' returned a not-found boundary');
- assert.ok(!html.includes('NEXT_REDIRECT;'),path+' returned a streamed redirect');
+ if(expected){
+  const exactDigest=['replace','push'].some(kind=>[307,308].some(code=>html.includes('NEXT_REDIRECT;'+kind+';'+expected+';'+code+';')));
+  const metaRedirect=new RegExp('<meta[^>]+http-equiv=["\']refresh["\'][^>]+content=["\'](?:0|1);\\s*url='+expected+'["\']','i').test(html);
+  assert.ok(exactDigest||metaRedirect,path+' missing expected streamed redirect to '+expected);
+  return check(expected);
+ }
+ assert.ok(!html.includes('NEXT_REDIRECT;'),path+' returned an unexpected streamed redirect');
 }
 try{
  let ready=false;
@@ -44,7 +59,7 @@ try{
  const missing=await fetch(origin+'/tools/not-a-real-tool-smoke-check',{redirect:'manual',signal:AbortSignal.timeout(30000)});
  assert.equal(missing.status,404,'Unknown utility must return HTTP 404');
  await missing.body?.cancel();
- console.log('Route smoke: '+routes.length+'/'+routes.length+' public pages returned HTML 200; unknown tool returned 404.');
+ console.log('Route smoke: '+routes.length+'/'+routes.length+' public routes verified, including the intentional Career Studio alias; unknown tool returned 404.');
 }catch(error){
  console.error(logs);
  throw error;
