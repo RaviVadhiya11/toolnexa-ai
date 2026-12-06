@@ -31,9 +31,9 @@ export function UtilityHub({studios}:{studios:Entry[]}){
  const matches=ranked.filter(t=>(category==='All Tools'||t.groups.includes(category))&&[t.label,t.title,t.description,...t.groups].join(' ').toLowerCase().includes(term));
  const limited=!expanded&&!term&&category==='All Tools';
  return <section id="utility-hub" className="utility-hub">
-  <header className="hub-intro"><h1>Smart AI &amp; Daily <span>Utility Tools</span></h1>
-   <p>Resize photos, calculate GST and work with PDFs.</p>
-   <label className="hub-search"><Search aria-hidden="true"/><input type="search" aria-label="Search tools" placeholder="Search tools…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+  <header className="hub-intro"><span className="cloud-hero-kicker"><Sparkles size={15} aria-hidden="true"/> YOUR EVERYDAY CREATIVE WORKSPACE</span><h1>All your tools. <span>One place.</span></h1>
+   <p>Create, edit and convert with AI, image, PDF and business tools.</p>
+   <label className="hub-search"><Search aria-hidden="true"/><input type="search" aria-label="Search tools" placeholder="Find your favorite tool…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
    <nav aria-label="Filter tools" className="hub-filters">{filters.map(name=><button type="button" key={name} aria-pressed={category===name} onClick={()=>{setCategory(name);setExpanded(false);if(location.hash.startsWith('#hub-'))history.replaceState(null,'',location.pathname+location.search);}}>{name}</button>)}</nav>
   </header>
   <h2>{category==='All Tools'?'All Utility Tools':category}</h2>

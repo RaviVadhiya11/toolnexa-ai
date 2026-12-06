@@ -15,13 +15,13 @@ const mobileNav=[{href:'/',label:'Home',icon:Home},{href:'/tools',label:'Tools',
 const groups=[{name:'Text',icon:Type},{name:'Image',icon:ImageIcon},{name:'PDF',icon:FileText},{name:'Developer',icon:Code2},{name:'Business',icon:Briefcase},{name:'Creator',icon:Clapperboard}] as const;
 export function Shell({children}:{children:React.ReactNode}){
  const path=usePathname(),router=useRouter();
- const [dark,setDark]=useState(true),[menuOpen,setMenuOpen]=useState(false);
+ const [dark,setDark]=useState(false),[menuOpen,setMenuOpen]=useState(false);
  const [drawerSearch,setDrawerSearch]=useState('');
  const drawerClose=useRef<HTMLButtonElement|null>(null);
  useEffect(()=>{
   let saved:string|null=null;
-  try{saved=localStorage.getItem('toolnexa-theme')}catch{/* Storage restrictions must not break navigation. */}
-  const useDark=(saved ?? (window.matchMedia('(max-width: 700px)').matches?'dark':'light'))==='dark';
+  try{saved=localStorage.getItem('toolnexa-cloud-theme')}catch{/* Storage restrictions must not break navigation. */}
+  const useDark=saved==='dark';
   setDark(useDark);
   document.documentElement.classList.toggle('dark',useDark);
   document.documentElement.classList.toggle('light',!useDark);
@@ -46,7 +46,7 @@ export function Shell({children}:{children:React.ReactNode}){
   router.push('/tools?q='+encodeURIComponent(drawerSearch.trim()));
   setMenuOpen(false);
  }
- function toggle(){const value=!dark;setDark(value);document.documentElement.classList.toggle('dark',value);document.documentElement.classList.toggle('light',!value);try{localStorage.setItem('toolnexa-theme',value?'dark':'light')}catch{}}
+ function toggle(){const value=!dark;setDark(value);document.documentElement.classList.toggle('dark',value);document.documentElement.classList.toggle('light',!value);try{localStorage.setItem('toolnexa-cloud-theme',value?'dark':'light')}catch{}}
  return <div className={"shell premium-shell "+(menuOpen?"has-open-drawer":"")}>
   <a className="site-skip-link" href="#main-content">Skip to main content</a>
   <aside id="flagship-workspace-drawer" className={'sidebar premium-sidebar flagship-workspace-drawer '+(menuOpen?'sidebar-open':'')}
@@ -56,7 +56,7 @@ export function Shell({children}:{children:React.ReactNode}){
     <Link href="/" className="brand premium-brand"><span className="brand-icon"><Sparkles size={22}/></span><span>ToolNexa <em>AI</em></span></Link>
     <button ref={drawerClose} type="button" className="mobile-sidebar-close" aria-label="Close workspace menu" onClick={()=>setMenuOpen(false)}><X size={20}/></button>
    </div>
-   <p className="premium-sidebar-label">WORKSPACE · CLASSIC NAVIGATION</p>
+   <p className="premium-sidebar-label">CLOUD STUDIO · WORKSPACE</p>
    <form className="flagship-drawer-search" role="search" onSubmit={findTools}>
     <label htmlFor="flagship-drawer-query">Find a tool</label>
     <div><input id="flagship-drawer-query" className="search" type="search" value={drawerSearch}
@@ -85,7 +85,7 @@ export function Shell({children}:{children:React.ReactNode}){
    </div>
    <div className="premium-sidebar-upgrade">
     <span className="premium-upgrade-icon"><Crown size={20}/></span>
-    <strong>ToolNexa Pro</strong>
+    <strong>ToolNexa Premium</strong>
     <p>Eligible HD downloads, higher usage limits and advanced AI features. Premium $5.99/month.</p>
     <Link href="/pricing" className="premium-sidebar-cta">Explore plans <ArrowUpRight size={17}/></Link>
    </div>
@@ -98,7 +98,7 @@ export function Shell({children}:{children:React.ReactNode}){
       aria-controls="flagship-workspace-drawer" onClick={()=>setMenuOpen(v=>!v)}
       aria-label={menuOpen?'Close classic workspace navigation':'Open classic workspace navigation'}><Menu size={20}/></button>
      <Link href="/" className="flagship-brand-link"><span className="brand-icon"><Sparkles size={21}/></span><span>ToolNexa <b>AI</b></span></Link>
-     <Link className="flagship-proplus-badge" href="/pricing" title="See available subscription plans">PRO+</Link>
+     <Link className="flagship-proplus-badge" href="/pricing" title="See available subscription plans">PREMIUM</Link>
     </div>
     <nav className="flagship-nav-links" aria-label="Main product navigation">
      {(path==='/'?['AI Tools','Image','PDF','Calculators'].map(name=>({href:'#hub-'+encodeURIComponent(name),name})):[{href:'/',name:'Home'},{href:'/studio',name:'AI Studio'},{href:'/tools',name:'60+ Tools'},{href:'/pricing',name:'Pricing'}]).map(item=>
@@ -111,8 +111,8 @@ export function Shell({children}:{children:React.ReactNode}){
      <Link className="flagship-workspace-link" href="/dashboard"><LayoutDashboard size={17}/><span>Workspace</span></Link>
      <button className="flagship-theme-toggle" onClick={toggle} type="button" aria-label={dark?'Switch to light mode':'Switch to dark mode'}>{dark?<Sun size={18}/>:<Moon size={18}/>}</button>
      <AccountStatus/>
-     <Link href="/pricing" className="flagship-gold-cta" aria-label="Upgrade to ToolNexa Pro+ subscription plans">
-      <Crown size={17}/><span className="flagship-upgrade-label">Upgrade</span><span className="flagship-upgrade-tier">Pro+</span>
+     <Link href="/pricing" className="flagship-gold-cta" aria-label="Upgrade to ToolNexa Premium subscription plans">
+      <Crown size={17}/><span className="flagship-upgrade-label">Upgrade</span><span className="flagship-upgrade-tier">Premium</span>
      </Link>
     </div>
    </header>
