@@ -39,6 +39,13 @@ export function StudioImageSuite({mode}:{mode:Mode}){
  const [status,setStatus]=useState('Upload JPG, PNG or WebP to begin.');
  const [working,setWorking]=useState(false);
  const [focusPanel,setFocusPanel]=useState<'edit'|'export'>('edit');
+ const exportPanelRef=useRef<HTMLDivElement|null>(null);
+ const controlsPanelRef=useRef<HTMLDivElement|null>(null);
+ const [exportQuality,setExportQuality]=useState(93);
+ function openPanel(panel:'edit'|'export'){
+  setFocusPanel(panel);
+  if(typeof window!=='undefined'&&window.matchMedia('(max-width:760px)').matches){requestAnimationFrame(()=>{const target=panel==='export'?exportPanelRef.current:controlsPanelRef.current;target?.scrollIntoView({block:'start'});});}
+ }
  const [bgPanel,setBgPanel]=useState<'remove'|'refine'|'background'>('remove');
  const [plan,setPlan]=useState('Checking');
  const [scale,setScale]=useState<2|4>(2);
@@ -273,7 +280,7 @@ export function StudioImageSuite({mode}:{mode:Mode}){
     const ctx=input.getContext('2d')!;
     ctx.globalCompositeOperation='destination-over';ctx.fillStyle='#fff';ctx.fillRect(0,0,input.width,input.height);
    }
-   const mime='image/'+type;const blob=await imageBlob(input,mime,.93);
+   const mime='image/'+type;const blob=await imageBlob(input,mime,exportQuality/100);
    if(blob.type!==mime)throw Error('This browser does not support the selected export format.');
    if(!await downloadFile(blob,'toolnexa-'+mode+'-standard.'+(type==='jpeg'?'jpg':type)))return;
    setStatus('Standard export downloaded.');
@@ -297,11 +304,11 @@ export function StudioImageSuite({mode}:{mode:Mode}){
   <header className="focus-photo-topbar">
    <Link className="focus-photo-back" href="/studio" aria-label="Back to Creator Studio"><ArrowLeft size={19}/><span>All editors</span></Link>
    <div className="focus-photo-title"><h1>{mode==='background'?'Remove Background':mode==='retouch'?'Object Remover':'Photo Restore'}</h1><p>{fileName||'ToolNexa AI · Photo editor'}</p></div>
-   <div className="focus-photo-actions"><label className="focus-photo-upload" htmlFor={'suite-upload-'+mode} aria-disabled={working}><UploadCloud size={17}/><span>{fileName?'Replace':'Upload image'}</span></label><button className="focus-photo-export" type="button" disabled={!resultUrl||working} aria-pressed={focusPanel==='export'} onClick={()=>setFocusPanel(p=>p==='export'?'edit':'export')}><Download size={17}/><span>Export</span></button></div>
+   <div className="focus-photo-actions"><label className="focus-photo-upload" htmlFor={'suite-upload-'+mode} aria-disabled={working}><UploadCloud size={17}/><span>{fileName?'Replace':'Upload image'}</span></label><button className="focus-photo-export" type="button" disabled={!resultUrl||working} aria-pressed={focusPanel==='export'} onClick={()=>openPanel(focusPanel==='export'?'edit':'export')}><Download size={17}/><span>Export</span></button></div>
   </header>
   <nav className="focus-photo-tools" aria-label="Photo editing tools"><Link href="/studio/background-remove" aria-current={mode==='background'?'page':undefined}><Scissors size={17}/> Remove BG</Link><Link href="/studio/retouch" aria-current={mode==='retouch'?'page':undefined}><Eraser size={17}/> Retouch</Link><Link href="/studio/restore" aria-current={mode==='restore'?'page':undefined}><RotateCcw size={17}/> Restore</Link><Link href="/studio/enhance"><SlidersHorizontal size={17}/> Enhance &amp; upscale</Link><Link href="/studio/passport-social"><Photo size={17}/> Resize for social</Link></nav>
   <div className="suite-editor-grid editor-pro-grid">
-   <div className="studio-panel suite-controls" hidden={focusPanel==='export'}>
+   <div ref={controlsPanelRef} className="studio-panel suite-controls" hidden={focusPanel==='export'}>
     <div className="focus-sidebar-heading"><strong>{mode==='background'?'Remove background':'Edit image'}</strong><small>{NAMES[mode].subtitle}</small></div>
     {mode==='background'&&<nav className="focus-bg-tabs" aria-label="Background editing controls">{(['remove','refine','background'] as const).map(tab=><button key={tab} type="button" aria-pressed={bgPanel===tab} disabled={working||(tab!=='remove'&&!resultUrl)} onClick={()=>setBgPanel(tab)}>{tab==='remove'?'AI cutout':tab==='refine'?'Refine':'Background'}</button>)}</nav>}
     <p className="focus-upload-notice">{mode==='background'?'Upload a photo to automatically remove its background using one shared daily run.':'Upload a photo, adjust the settings, then process it.'}</p>
@@ -316,7 +323,7 @@ export function StudioImageSuite({mode}:{mode:Mode}){
       <label>Color tolerance {tolerance}<input type="range" min="20" max="140" value={tolerance} onChange={e=>setTolerance(+e.target.value)}/></label>
       <label>Edge feather {feather}px<input type="range" min="0" max="5" value={feather} onChange={e=>setFeather(+e.target.value)}/></label>
      </>}
-     <p className="studio-note">AI mode downloads an open-source U²-Netp model on first use; solid-background removal works offline. Your pixels stay in the browser.</p>
+     <p className="studio-note">AI mode downloads an open-source U²-Netp model on first use. Image processing is local; your daily allowance is checked online.</p>
      <button type="button" disabled={working||!fileName} onClick={()=>void process()}>{working?'Removing background…':resultUrl?'Remove background again':'Remove background'}</button>
      </div>
      {resultUrl&&<>
@@ -333,7 +340,7 @@ export function StudioImageSuite({mode}:{mode:Mode}){
       <label>Refine brush {bgBrushSize}px<input type="range" min="4" max="65" value={bgBrushSize} onChange={e=>setBgBrushSize(+e.target.value)}/></label>
       </div><div hidden={bgPanel!=='background'}><h2>Change background</h2>
       <label htmlFor="bg-fill">New background</label>
-      <div className="editor-background-presets" role="group" aria-label="Quick background choices">{(['transparent','white','color','gradient'] as const).map(fill=><button key={fill} type="button" aria-pressed={bgFill===fill} className={'editor-bg-preset '+(bgFill===fill?'suite-selected':'studio-secondary')} onClick={()=>setBgFill(fill)}><span className={'editor-bg-swatch '+fill} style={fill==='color'?{background:bgColor}:undefined}/>{fill}</button>)}</div>
+      <div className="editor-background-presets" role="group" aria-label="Quick background choices">{(['transparent','white','color','gradient'] as const).map(fill=><button key={fill} type="button" aria-pressed={bgFill===fill} className={'editor-bg-preset '+(bgFill===fill?'suite-selected':'studio-secondary')} onClick={()=>setBgFill(fill)}><span className={'editor-bg-swatch '+fill} style={fill==='color'?{background:bgColor}:undefined}/>{fill}</button>)}<button type="button" className={'editor-bg-preset '+(bgFill==='color'&&bgColor==='#000000'?'suite-selected':'studio-secondary')} onClick={()=>{setBgColor('#000000');setBgFill('color')}}><span className="editor-bg-swatch" style={{background:'#000000'}}/>Black</button></div>
       <select id="bg-fill" value={bgFill} onChange={e=>setBgFill(e.target.value as BgFill)}>
        <option value="transparent">Transparent PNG</option>
        <option value="white">Clean White</option>
@@ -397,9 +404,10 @@ export function StudioImageSuite({mode}:{mode:Mode}){
     <p className="studio-note">{fileName||'JPG, PNG or WebP · up to 12 MB · on-device processing.'}</p>
     <p className="studio-message" role="status">{status}</p>
    </div>
-   <div className="studio-panel suite-advanced" hidden={focusPanel!=='export'}>
-    <div className="focus-sidebar-heading"><strong>Export image</strong><small>Choose format and resolution.</small></div><button type="button" className="studio-secondary" onClick={()=>setFocusPanel('edit')}>← Back to editing</button><StudioQuotaNotice/>
+   <div ref={exportPanelRef} className="studio-panel suite-advanced" hidden={focusPanel!=='export'}>
+    <div className="focus-sidebar-heading"><strong>Export image</strong><small>Choose format and resolution.</small></div><button type="button" className="studio-secondary" onClick={()=>openPanel('edit')}>← Back to editing</button><StudioQuotaNotice/>
     <div className="studio-plan"><span>STANDARD</span><strong>Standard PNG / JPG</strong><p>Export at working resolution with verified subscription access.</p></div>
+    <label className="focus-export-quality">JPG / WebP quality <strong>{exportQuality}%</strong><input type="range" min="50" max="100" value={exportQuality} disabled={working} onChange={e=>setExportQuality(+e.target.value)}/></label>
     <button type="button" disabled={!resultUrl||working} onClick={()=>void standard('png')}>Download PNG</button>
     <button className="studio-secondary" type="button" disabled={!resultUrl||working} onClick={()=>void standard('jpeg')}>Download JPG</button>
     <button className="studio-secondary" type="button" disabled={!resultUrl||working} onClick={()=>void standard('webp')}>Download WebP</button>

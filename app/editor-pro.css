@@ -113,3 +113,5 @@ html.prism-bento .focus-photo-editor .suite-controls>fieldset button:not(.studio
  html.prism-bento .focus-photo-editor .studio-inline-stage{height:clamp(230px,42dvh,390px)}
  html.prism-bento .focus-photo-editor .studio-inline-art,html.prism-bento .focus-photo-editor .studio-inline-custom,html.prism-bento .focus-photo-editor .studio-inline-custom canvas{max-height:calc(clamp(230px,42dvh,390px) - 12px)}
 }
+
+.focus-export-quality{display:grid;gap:8px;font-size:12px;color:var(--text);margin:14px 0}.focus-export-quality input{width:100%;accent-color:#7337c9}.focus-photo-editor .suite-advanced,.focus-photo-editor .suite-controls{scroll-margin-top:12px}.focus-photo-editor .focus-photo-upload:focus-within{outline:2px solid #7337c9}

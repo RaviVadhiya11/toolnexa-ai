@@ -8,3 +8,5 @@ test('upload triggers exactly one quota-reserved removal and focused editor pane
  assert.ok(editor.includes("if(mode==='background'){setBgPanel('remove');await process(canvas);}"));
  assert.ok(editor.includes('await reserveStudioUsage'));assert.ok(editor.includes('await aiCutout(source,setStatus)'));assert.ok(editor.includes("hidden={focusPanel==='export'}"));assert.ok(editor.includes("hidden={focusPanel!=='export'}"));assert.ok(editor.includes('Download WebP'));assert.ok(editor.includes('blob.type!==mime'));assert.ok(css.includes('grid-template-areas:"controls preview"'));assert.ok(css.includes('grid-template-areas:"preview" "controls"'));
 });
+
+test('mobile export opens the relevant settings panel and uses actual JPG/WebP quality',()=>{const s=read('components/studio-image-suite.tsx');assert.ok(s.includes('target?.scrollIntoView'));assert.ok(s.includes('exportQuality/100'));assert.ok(s.includes("setBgColor('#000000')"));});
