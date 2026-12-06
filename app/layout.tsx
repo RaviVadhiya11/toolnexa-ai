@@ -4,6 +4,7 @@ import {CANONICAL_SITE_URL} from '@/lib/site-url';
 import './globals.css';
 import './neon-glass-3d.css';
 import './prism-bento.css';
+import './editor-pro.css';
 import {Shell} from '@/components/shell';
 import {SeoJsonLd} from '@/components/seo-json-ld';
 
